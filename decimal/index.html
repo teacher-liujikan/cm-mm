@@ -1,0 +1,421 @@
+<title>小數大挑戰</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面：和公分毫米大挑戰同一套；每個單元換成自己的圖解 */
+:root{
+  --bg:#E9F1EC; --paper:#FFFDF6; --ink:#1F2E28; --soft:#5B6D65;
+  --board:#2F5D50; --ok:#2E8B57; --bad:#D2493F; --line:#CFDCD4; --key:#FFFFFF; --key-shadow:#B9C9C0;
+  --candy:#F08A4B; --candy-edge:#B85A22; --plate:#F3EBD6; --left:#2E9B5F; --blue:#3C7DD9; --blue-soft:#D6E6FA;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15201C; --paper:#1E2B26; --ink:#EEF3EF; --soft:#A5B6AE;
+    --board:#7FC3AC; --line:#34463F; --key:#27372F; --key-shadow:#0E1512;
+    --ok:#5CC98B; --bad:#FF7A6E; --candy:#F5A06B; --candy-edge:#C46A30; --plate:#2C3A33; --left:#5CC98B; --blue:#7DB2F5; --blue-soft:#23384F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15201C; --paper:#1E2B26; --ink:#EEF3EF; --soft:#A5B6AE;
+  --board:#7FC3AC; --line:#34463F; --key:#27372F; --key-shadow:#0E1512;
+  --ok:#5CC98B; --bad:#FF7A6E; --candy:#F5A06B; --candy-edge:#C46A30; --plate:#2C3A33; --left:#5CC98B; --blue:#7DB2F5; --blue-soft:#23384F;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}
+.num{font-family:"Baloo 2","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--board);outline-offset:3px}
+.hidden{display:none!important}
+
+.pic{display:block;width:100%;height:auto;margin:0 auto}
+.pic .c{animation:pop .3s ease-out backwards;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.picwrap{overflow-x:auto}
+
+/* 分數 */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .08em}
+.fr>span{display:block;text-align:center}
+.fr>.fl{width:100%;min-width:1.1em;border-top:.09em solid currentColor;margin:.08em 0}
+.fr .blank{font-size:.85em;min-width:1.9em;height:1.25em;margin:.05em 0}
+.mixed{display:inline-flex;align-items:center;gap:.05em}
+
+/* 四則運算的步驟圖 */
+.steps{display:grid;gap:8px;font-size:clamp(1.1rem,4vw,1.35rem);font-weight:800;padding:4px 2px}
+.steps .st{animation:pop .3s ease-out backwards;border-left:4px solid var(--line);padding-left:10px}
+.steps .st.last{border-left-color:var(--ok);color:var(--ok)}
+.steps mark{background:var(--blue-soft);color:inherit;border-radius:6px;padding:0 .2em}
+.steps small{display:block;font-size:.95rem;color:var(--soft);font-weight:600}
+
+.title{font-size:clamp(2rem,7vw,3.2rem);font-weight:900;margin:8px 0 4px;letter-spacing:.02em}
+.sub{color:var(--soft);margin:0 0 18px;font-size:1.05rem}
+.fact{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 16px 10px;margin-bottom:22px}
+.fact p{margin:0 0 6px;font-weight:700;font-size:1.1rem}
+.fact p .num{font-size:1.35rem}
+.fact .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0 4px}
+.fact .two div{border:2px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:.98rem}
+.fact .two b{color:var(--board)}
+h2{font-size:1.1rem;margin:22px 0 10px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lv{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.lv strong{display:block;font-size:1.05rem}
+.lv span{color:var(--soft);font-size:.95rem}
+.lv[aria-pressed="true"],.mode[aria-pressed="true"]{border-color:var(--board);box-shadow:inset 0 0 0 2px var(--board)}
+.modes{display:flex;gap:10px;flex-wrap:wrap}
+.mode{flex:1 1 200px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
+.mode strong{display:block}
+.mode span{color:var(--soft);font-size:.95rem}
+.go{margin-top:22px;width:100%;background:var(--board);color:#fff;border:0;border-radius:14px;padding:16px;font-size:1.3rem;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+:root[data-theme="dark"] .go,:root[data-theme="dark"] .k.enter,:root[data-theme="dark"] .again .primary{color:#10201A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go,:root:not([data-theme="light"]) .k.enter,:root:not([data-theme="light"]) .again .primary{color:#10201A}}
+
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700}
+.chip .num{font-size:1.2rem}
+.spacer{flex:1}
+.quit{background:transparent;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--soft)}
+.timebar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.timebar i{display:block;height:100%;background:var(--board);width:100%;transition:width 1s linear}
+.q{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:26px 16px;text-align:center;
+  font-size:clamp(1.5rem,5.6vw,2.4rem);font-weight:900;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25em .3em;min-height:130px}
+.q .num{font-size:1.15em;line-height:1}
+.q.story{display:block;text-align:left;font-size:clamp(1.2rem,4.4vw,1.6rem);font-weight:700;line-height:2.1;padding:20px 20px}
+.q.story .num{font-size:1.12em}
+.q .qpic{flex-basis:100%;max-width:320px;margin:0 auto 6px}
+.blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;height:1.5em;padding:0 .3em;vertical-align:middle;
+  border:3px dashed var(--board);border-radius:10px;color:var(--board);font-family:"Baloo 2",sans-serif;font-size:1.1em;line-height:1}
+.blank.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.blank.bad{border-style:solid;border-color:var(--bad);color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{min-height:3.2em;margin:12px 4px 6px;font-weight:700;font-size:1.1rem;text-align:center}
+.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.feedback small{display:block;font-weight:500;color:var(--ink);font-size:1rem}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.k{background:var(--key);border:2px solid var(--line);border-radius:12px;padding:12px 0;font-size:1.5rem;font-weight:800;box-shadow:0 4px 0 var(--key-shadow)}
+.k:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-shadow)}
+.row2{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;margin-top:8px}
+.k.small{font-size:1.05rem}
+.k.enter{background:var(--board);color:#fff;border-color:var(--board)}
+.pic-area{margin-top:16px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.pic-cap{font-size:1rem;font-weight:700;color:var(--board);margin:0 0 4px}
+
+.end{text-align:center;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:28px 18px}
+.big{font-size:4.5rem;font-weight:800;line-height:1;color:var(--board)}
+.end p{margin:6px 0}
+.again{display:flex;gap:10px;margin-top:18px}
+.again button{flex:1;border-radius:12px;padding:14px;font-weight:800;font-size:1.1rem;border:2px solid var(--line);background:var(--key)}
+.again .primary{background:var(--board);color:#fff;border-color:var(--board)}
+.foot{margin-top:32px;padding-top:16px;border-top:2px solid var(--line);text-align:center;color:var(--soft)}
+.foot p{margin:0 0 10px;font-size:.95rem}
+.social{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.social a{display:inline-block;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 18px;
+  color:var(--board);font-weight:700;text-decoration:none}
+.social a:hover{border-color:var(--board)}
+.social a:focus-visible{outline:3px solid var(--board);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+  <section id="start">
+    <h1 class="title">小數大挑戰</h1>
+    <p class="sub">0.1、0.01，用百格板看清楚！</p>
+    <div class="fact">
+      <p><span class="num">1</span> 平分成 <span class="num">10</span> 份，一份是 <span class="num">0.1</span>；平分成 <span class="num">100</span> 份，一份是 <span class="num">0.01</span></p>
+      <div id="demoPic" role="img" aria-label="0.35 是 35 個 0.01"></div>
+    </div>
+
+    <h2>選關卡</h2>
+    <div class="levels" id="levels">
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：一位小數</strong><span>2.3 是 ( ) 個 0.1</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：二位小數</strong><span>0.35 是 ( ) 個 0.01</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：小數的位值</strong><span>4.27 的百分位是 ( )</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：公尺和公分</strong><span>1.25 公尺 ＝ ( ) 公分</span></button>
+      <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>四種題目通通來</span></button>
+    </div>
+
+    <h2>選玩法</h2>
+    <div class="modes" id="modes">
+      <button class="mode" data-mode="practice" aria-pressed="true"><strong>練習模式</strong><span>不限時間，答錯會畫圖給你看</span></button>
+      <button class="mode" data-mode="timed" aria-pressed="false"><strong>60 秒挑戰</strong><span>看看一分鐘能答對幾題</span></button>
+    </div>
+    <button class="go" id="goBtn">開始！</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="bar">
+      <span class="chip">答對 <span class="num" id="score">0</span></span>
+      <span class="chip">連續 <span class="num" id="streak">0</span></span>
+      <span class="chip hidden" id="timeChip">剩 <span class="num" id="time">60</span> 秒</span>
+      <span class="spacer"></span>
+      <button class="quit" id="quitBtn">結束</button>
+    </div>
+    <div class="timebar hidden" id="timebar"><i id="timefill"></i></div>
+
+    <div class="q" id="q" aria-live="polite"></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>
+
+    <div class="pad" id="pad">
+      <button class="k num" data-k="1">1</button><button class="k num" data-k="2">2</button><button class="k num" data-k="3">3</button><button class="k num" data-k="4">4</button><button class="k num" data-k="5">5</button>
+      <button class="k num" data-k="6">6</button><button class="k num" data-k="7">7</button><button class="k num" data-k="8">8</button><button class="k num" data-k="9">9</button><button class="k num" data-k="0">0</button>
+    </div>
+    <div class="row2">
+      <button class="k small" data-k="del">刪除</button>
+      <button class="k small" data-k="hint" id="hintBtn">看圖提示</button>
+      <button class="k small enter" data-k="ok" id="okBtn">確定</button>
+    </div>
+
+    <div class="pic-area hidden" id="picArea">
+      <p class="pic-cap" id="picCap"></p>
+      <div class="picwrap" id="pic"></div>
+    </div>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="end">
+      <p id="endTitle" style="font-weight:900;font-size:1.3rem">做得好！</p>
+      <div class="big num" id="endScore">0</div>
+      <p>題答對</p>
+      <p id="endDetail" style="color:var(--soft)"></p>
+      <p id="endBest" style="font-weight:700"></p>
+    </div>
+    <div class="again">
+      <button id="menuBtn">換關卡</button>
+      <button class="primary" id="againBtn">再玩一次</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>追蹤老師媽咪，看更多數學小遊戲</p>
+    <div class="social">
+      <a href="https://www.instagram.com/teacher_liujikan/" target="_blank" rel="noopener">Instagram　@teacher_liujikan</a>
+      <a href="https://www.threads.com/@teacher_liujikan?hl=zh-tw" target="_blank" rel="noopener">Threads　@teacher_liujikan</a>
+    </div>
+    <p style="margin-top:14px"><a href="../math-challenge/" style="color:var(--board);font-weight:800">看更多數學大挑戰 →</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+  // 洗牌袋：同一組數字全部出過一輪才會重複，而且不會連續出現同一個數字
+  var bags={}, lastDrawn={};
+  function draw(name,a,b){
+    if(!bags[name]||!bags[name].length){
+      var arr=[]; for(var i=a;i<=b;i++) arr.push(i);
+      for(var j=arr.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=arr[j];arr[j]=arr[k];arr[k]=t;}
+      if(arr.length>1 && arr[arr.length-1]===lastDrawn[name]){var t2=arr[0];arr[0]=arr[arr.length-1];arr[arr.length-1]=t2;}
+      bags[name]=arr;
+    }
+    var v=bags[name].pop(); lastDrawn[name]=v; return v;
+  }
+  function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+  function N(x){return '<span class="num">'+x+'</span>';}
+  function S(x){return '<span>'+x+'</span>';}
+  // 分數：上、下可以放 '{B}'
+  function FR(t,b){ function p(x){return x==='{B}'?x:'<span class="num">'+x+'</span>';}
+    return '<span class="fr">'+p(t)+'<span class="fl"></span>'+p(b)+'</span>'; }
+  function MX(w,t,b){ return '<span class="mixed">'+(w==='{B}'?w:N(w))+FR(t,b)+'</span>'; }
+  function T(x,y,str,size,fill,anchor,weight){ return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" font-family="Baloo 2, Noto Sans TC, sans-serif" font-weight="'+(weight||700)+'" font-size="'+(size||16)+'" fill="'+(fill||'var(--ink)')+'">'+str+'</text>'; }
+  function svgWrap(W,H,inner,maxScale,label){ return '<svg class="pic" viewBox="0 0 '+W+' '+H+'" style="max-width:'+Math.round(W*(maxScale||1.6))+'px" role="img" aria-label="'+(label||'圖解')+'">'+inner+'</svg>'; }
+  function dl(animate,o,step){ return animate?' style="animation-delay:'+(o*step).toFixed(2)+'s"':' style="animation:none"'; }
+  // 一步一步的說明：steps = [[算式或圖, 說明], ...]
+  function stepsHTML(steps,ans,animate,unit){
+    var h='<div class="steps">';
+    steps.forEach(function(s,i){ h+='<div class="st"'+(animate?' style="animation-delay:'+(i*0.7)+'s"':' style="animation:none"')+'>'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</div>'; });
+    if(ans!==undefined&&ans!==null) h+='<div class="st last"'+(animate?' style="animation-delay:'+(steps.length*0.7)+'s"':' style="animation:none"')+'>答案是 '+ans+(unit||'')+'</div>';
+    return h+'</div>'; }
+  // 定位板：labels 由左到右，digits 靠右對齊到 end 那一欄
+  function boardSVG(labels,digits,end,hi,animate){
+    var CW=Math.min(70,560/labels.length),X0=6,s='',d=String(digits),start=end-d.length+1,step=Math.min(.25,2/d.length);
+    for(var i=0;i<labels.length;i++){
+      var x=X0+i*CW, h=hi.indexOf(i)>=0, used=i>=start&&i<=end;
+      s+='<rect x="'+x+'" y="6" width="'+CW+'" height="34" fill="'+(h?'var(--blue-soft)':'var(--plate)')+'" stroke="var(--line)" stroke-width="2"/>';
+      s+='<rect x="'+x+'" y="40" width="'+CW+'" height="54" fill="'+(h?'var(--blue-soft)':'var(--paper)')+'" stroke="var(--line)" stroke-width="2"/>';
+      s+=T(x+CW/2,29,labels[i],16,h?'var(--blue)':'var(--soft)');
+      if(used) s+='<g class="c"'+dl(animate,i-start,step)+'>'+T(x+CW/2,80,d[i-start],34,h?'var(--blue)':'var(--ink)','middle',800)+'</g>';
+    }
+    return svgWrap(X0*2+labels.length*CW,100,s,1.4,'定位板'); }
+
+  var PREFIX='dec4', MAXLEN=4;
+  function f2(h){ return (h/100).toFixed(2); }  // 百分之幾 → 二位小數字串
+  function f1(t){ return (t/10).toFixed(1); }
+  // 第 1 關：一位小數
+  function q1(){ var t=draw('t1',0,2), k, html, ans, ex;
+    if(t===0){ k=rnd(1,9); html=N(f1(k))+S('是')+'{B}'+S('個')+N('0.1'); ans=k; ex=f1(k)+' 是 '+k+' 個 0.1'; }
+    else if(t===1){ k=rnd(11,29); html=N(f1(k))+S('是')+'{B}'+S('個')+N('0.1'); ans=k; ex=f1(k)+'：'+Math.floor(k/10)+' 是 '+(Math.floor(k/10)*10)+' 個 0.1，再加 '+(k%10)+' 個，共 '+k+' 個 0.1'; }
+    else { k=10*rnd(1,3); html='{B}'+S('個')+N('0.1')+S('是')+N(k/10); ans=k; ex='1 是 10 個 0.1，'+(k/10)+' 是 '+k+' 個 0.1'; }
+    return {story:false, html:html, ans:ans, pic:{h:k*10,tenths:true}, cap:'一長條是 0.1，數到 '+k+' 條', hint:'把 1 平分成 10 份，一份是 0.1。', explain:ex}; }
+  // 第 2 關：二位小數
+  function q2(){ var t=draw('t2',0,2), h, html, ans, ex;
+    if(t===0){ h=rnd(1,99); html=N(f2(h))+S('是')+'{B}'+S('個')+N('0.01'); ans=h; ex=f2(h)+' 是 '+h+' 個 0.01'; }
+    else if(t===1){ h=rnd(101,299); html=N(f2(h))+S('是')+'{B}'+S('個')+N('0.01'); ans=h; ex='1 是 100 個 0.01，'+f2(h)+' 是 '+h+' 個 0.01'; }
+    else { h=10*rnd(1,9); html='{B}'+S('個')+N('0.01')+S('是')+N(f1(h/10)); ans=h; ex=f1(h/10)+' ＝ '+f2(h)+'，是 '+h+' 個 0.01'; }
+    return {story:false, html:html, ans:ans, pic:{h:h}, cap:'一小格是 0.01，塗了 '+h+' 格', hint:'把 1 平分成 100 份，一份是 0.01。', explain:ex}; }
+  // 第 3 關：位值
+  var PLACE=['個位','十分位','百分位'];
+  function q3(){ var d=[rnd(1,9),rnd(0,9),rnd(1,9)], p=rnd(0,2), num=d[0]+'.'+d[1]+d[2];
+    return {story:false, html:N(num)+S('的'+PLACE[p]+'是')+'{B}', ans:d[p], pic:{board:num,hi:p},
+      cap:PLACE[p]+'上的數字是 '+d[p], hint:'小數點右邊第 1 位是十分位，第 2 位是百分位。', explain:num+' 的'+PLACE[p]+'是 '+d[p]}; }
+  // 第 4 關：長度換算
+  function q4(){ var t=draw('t4',0,3), html, ans, ex, cm;
+    if(t===0){ cm=rnd(101,399); html=N(f2(cm))+S('公尺＝')+'{B}'+S('公分'); ans=cm; ex='1 公尺 ＝ 100 公分，'+f2(cm)+' 公尺是 '+cm+' 個 0.01 公尺 ＝ '+cm+' 公分'; }
+    else if(t===1){ var m=rnd(1,5), c=rnd(1,9); cm=m*100+c; html=N(m)+S('公尺')+N(c)+S('公分＝')+'{B}'+S('公分'); ans=cm; ex=m+' 公尺 ＝ '+(m*100)+' 公分，再加 '+c+'，是 '+cm+' 公分（也就是 '+f2(cm)+' 公尺）'; }
+    else if(t===2){ cm=rnd(1,9)*10; html=N(f1(cm/10))+S('公尺＝')+'{B}'+S('公分'); ans=cm; ex='0.1 公尺 ＝ 10 公分，'+f1(cm/10)+' 公尺 ＝ '+cm+' 公分'; }
+    else { cm=rnd(21,99); html=N(cm)+S('公分＝')+N('0.')+'{B}'+S('公尺'); ans=cm; ex=cm+' 公分是 '+cm+' 個 0.01 公尺 ＝ '+f2(cm)+' 公尺'; }
+    return {story:false, html:html, ans:ans, pic:{m:cm}, cap:'1 公尺 ＝ 100 公分，1 公分 ＝ 0.01 公尺', hint:'1 公尺 ＝ 100 公分，所以 1 公分是 0.01 公尺。', explain:ex}; }
+  var GENS={1:q1,2:q2,3:q3,4:q4};
+
+  // 百格板：一大格是 1，平分成 100 小格
+  function hundred(h,tenths,animate){ var full=Math.floor(h/100), rest=h%100, G=Math.max(1,full+(rest?1:0)), C=13, s='', k=0;
+    for(var g=0;g<G;g++){ var x0=8+g*(C*10+16), fill=g<full?100:rest;
+      for(var i=0;i<100;i++){ var col=Math.floor(i/10), row=i%10, x=x0+col*C, y=8+row*C, on=i<fill;
+        s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="var(--paper)" stroke="var(--line)" stroke-width="1"/>';
+        if(on){ s+='<rect class="c" x="'+(x+.5)+'" y="'+(y+.5)+'" width="'+(C-1)+'" height="'+(C-1)+'" fill="'+(g<full?'var(--blue)':'var(--candy)')+'"'+dl(animate,tenths?Math.floor(k/10):k,tenths?0.15:Math.min(.03,2.4/h))+'/>'; k++; } }
+      s+='<rect x="'+x0+'" y="8" width="'+(C*10)+'" height="'+(C*10)+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+      if(tenths) for(var j=1;j<10;j++) s+='<line x1="'+(x0+j*C)+'" y1="8" x2="'+(x0+j*C)+'" y2="'+(8+C*10)+'" stroke="var(--ink)" stroke-width="1.2"/>';
+      s+=T(x0+C*5,8+C*10+20,g<full?'1':(tenths?f1(rest/10):f2(rest)),15,'var(--ink)'); }
+    return svgWrap(8+G*(C*10+16),C*10+40,s,1.5,'百格板'); }
+  function drawPic(p,animate){
+    if(p.board!==undefined){ var d=p.board.replace('.',''); return boardSVG(['個位','．','十分位','百分位'],d[0]+'.'+d[1]+d[2],3,[p.hi===0?0:p.hi+1],animate); }
+    if(p.m!==undefined){ var m=p.m, W=460, s='', full=Math.floor(m/100), rest=m%100, n=full+(rest?1:0);
+      for(var i=0;i<n;i++){ var w=i<full?100:rest, x=8+i*112, bw=w;
+        s+='<g class="c"'+dl(animate,i,.4)+'><rect x="'+x+'" y="20" width="'+bw+'" height="30" fill="'+(i<full?'var(--blue-soft)':'var(--plate)')+'" stroke="'+(i<full?'var(--blue)':'var(--candy)')+'" stroke-width="2"/>'+
+          T(x+50,74,i<full?'1 公尺':(rest+' 公分'),14,'var(--ink)')+'</g>';
+        for(var t=10;t<w;t+=10) s+='<line x1="'+(x+t)+'" y1="20" x2="'+(x+t)+'" y2="30" stroke="var(--soft)"/>'; }
+      return svgWrap(Math.max(16+n*112,200),84,s,1.6,'公尺和公分'); }
+    return hundred(p.h,p.tenths,animate); }
+
+  document.getElementById('demoPic').innerHTML=drawPic({h:35},false);
+
+
+  function makeQ(lv){ return (lv===0 ? GENS[rnd(1,4)] : GENS[lv])(); }
+
+  // ---------- state ----------
+  var st={lv:1, mode:'practice', score:0, streak:0, tries:0, total:0, input:'', cur:null, lastKey:'', locked:false, timeLeft:60, timer:null, maxStreak:0, next:null};
+  var $=function(id){return document.getElementById(id);};
+  function show(id){ ['start','game','end'].forEach(function(s){ $(s).classList.toggle('hidden', s!==id); }); window.scrollTo(0,0); }
+  function toggleGroup(container, attr, val){
+    container.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset[attr]===String(val)?'true':'false'); });
+  }
+  $('levels').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; st.lv=+b.dataset.lv; toggleGroup(this,'lv',st.lv); });
+  $('modes').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; st.mode=b.dataset.mode; toggleGroup(this,'mode',st.mode); });
+
+  function renderQ(){
+    var q=st.cur;
+    $('q').className='q'+(q.story?' story':'');
+    $('q').innerHTML=q.html.replace('{B}','<span class="blank" id="blank">'+(st.input||'&nbsp;')+'</span>');
+  }
+  function later(fn,ms){ clearTimeout(st.next); st.next=setTimeout(fn,ms); }
+  function newQ(){
+    var q, guard=0;
+    do{ q=makeQ(st.lv); guard++; } while(q.html===st.lastKey && guard<10);
+    st.lastKey=q.html; st.cur=q; st.input=''; st.tries=0; st.locked=false;
+    $('fb').className='feedback'; $('fb').innerHTML='';
+    $('picArea').classList.add('hidden');
+    renderQ();
+  }
+  function updateBlank(){ var b=$('blank'); if(b){ b.className='blank'; b.innerHTML=st.input||'&nbsp;'; } }
+  function stats(){ $('score').textContent=st.score; $('streak').textContent=st.streak; }
+  function showPic(cap){
+    $('picCap').textContent=cap||st.cur.cap;
+    $('picArea').classList.remove('hidden');
+    $('pic').innerHTML=drawPic(st.cur.pic, true);
+  }
+
+  function submit(){
+    if(st.locked || st.input==='') return;
+    var val=parseInt(st.input,10), b=$('blank'), fb=$('fb');
+    st.total++;
+    if(val===st.cur.ans){
+      st.locked=true; st.score++; st.streak++; st.maxStreak=Math.max(st.maxStreak,st.streak);
+      b.className='blank ok';
+      var cheer = st.streak>=10?'太厲害了！連續 '+st.streak+' 題！': st.streak>=5?'好棒！連續 '+st.streak+' 題答對！': pick(['答對了！','正確！','很好！','沒錯！']);
+      fb.className='feedback ok'; fb.innerHTML=cheer+'<small>'+st.cur.explain+'</small>';
+      stats();
+      if(st.mode==='practice'){ showPic(); later(newQ, 3200); }
+      else later(newQ, 650);
+    } else {
+      st.streak=0; st.tries++; stats();
+      b.className='blank bad'; void b.offsetWidth;
+      if(st.mode==='timed'){
+        st.locked=true;
+        fb.className='feedback bad'; fb.innerHTML='答案是 '+st.cur.ans+'<small>'+st.cur.explain+'</small>';
+        later(newQ, 1500);
+      } else if(st.tries===1){
+        fb.className='feedback bad'; fb.innerHTML='再想想看！<small>'+st.cur.hint+'</small>';
+        showPic(st.cur.hint);
+        st.input=''; setTimeout(updateBlank, 400);
+      } else {
+        st.locked=true;
+        fb.className='feedback bad'; fb.innerHTML='答案是 '+st.cur.ans+'<small>'+st.cur.explain+'</small>';
+        b.className='blank ok'; b.textContent=st.cur.ans;
+        showPic();
+        later(newQ, 4500);
+      }
+    }
+  }
+
+  function press(k){
+    if(k==='ok') return submit();
+    if(k==='hint'){ if(!st.locked && st.mode==='practice') showPic(st.cur.hint); return; }
+    if(st.locked) return;
+    if(k==='del'){ st.input=st.input.slice(0,-1); }
+    else if(/^\d$/.test(k)){ if(st.input.length<MAXLEN) st.input = (st.input==='0'?'':st.input)+k; }
+    updateBlank();
+  }
+  document.querySelectorAll('#pad .k, .row2 .k').forEach(function(b){ b.addEventListener('click', function(){ press(b.dataset.k); }); });
+  document.addEventListener('keydown', function(e){
+    if($('game').classList.contains('hidden')) return;
+    if(/^\d$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace'){ e.preventDefault(); press('del'); }
+    else if(e.key==='Enter'){ e.preventDefault(); press('ok'); }
+  });
+
+  function bestKey(){ return PREFIX+'-best-'+st.lv; }
+  function start(){
+    st.score=0; st.streak=0; st.total=0; st.maxStreak=0; stats();
+    var timed = st.mode==='timed';
+    $('timeChip').classList.toggle('hidden', !timed);
+    $('timebar').classList.toggle('hidden', !timed);
+    $('hintBtn').classList.toggle('hidden', timed);
+    $('okBtn').style.gridColumn = timed ? 'span 2' : '';
+    clearInterval(st.timer);
+    if(timed){
+      st.timeLeft=60; $('time').textContent=60; $('timefill').style.width='100%';
+      st.timer=setInterval(function(){
+        st.timeLeft--; $('time').textContent=st.timeLeft;
+        $('timefill').style.width=(st.timeLeft/60*100)+'%';
+        if(st.timeLeft<=0) finish();
+      },1000);
+    }
+    show('game'); newQ();
+  }
+  function finish(){
+    clearInterval(st.timer); clearTimeout(st.next);
+    $('endScore').textContent=st.score;
+    var acc = st.total ? Math.round(st.score/st.total*100) : 0;
+    $('endDetail').textContent='作答 '+st.total+' 次，正確率 '+acc+'%，最多連續答對 '+st.maxStreak+' 題';
+    var best=0; try{ best=+(localStorage.getItem(bestKey())||0); }catch(e){}
+    if(st.mode==='timed'){
+      if(st.score>best){ try{ localStorage.setItem(bestKey(), st.score); }catch(e){} $('endBest').textContent='新紀錄！'; $('endTitle').textContent='時間到！打破紀錄了！'; }
+      else { $('endBest').textContent='這一關的最高紀錄：'+best+' 題'; $('endTitle').textContent='時間到！'; }
+    } else { $('endBest').textContent=''; $('endTitle').textContent= st.score>=10?'練習得很認真！':'做得好！'; }
+    show('end');
+  }
+  $('goBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+  $('menuBtn').addEventListener('click', function(){ show('start'); });
+  $('quitBtn').addEventListener('click', finish);
+  // 測試用
+  window.__gen=function(lv){ return makeQ(lv); };
+})();
+</script>
+<script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

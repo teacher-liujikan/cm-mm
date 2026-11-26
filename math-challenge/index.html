@@ -1,0 +1,240 @@
+<title>數學大挑戰總覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 和各個大挑戰同一套顏色；上面切換「依課本找」和「全部遊戲」 */
+:root{
+  --bg:#E9F1EC; --paper:#FFFDF6; --ink:#1F2E28; --soft:#5B6D65;
+  --board:#2F5D50; --line:#CFDCD4; --key:#FFFFFF; --muted:#EEF2EF; --tag:#F3EBD6; --tag-ink:#8A5A1E;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15201C; --paper:#1E2B26; --ink:#EEF3EF; --soft:#A5B6AE;
+    --board:#7FC3AC; --line:#34463F; --key:#27372F; --muted:#1A2521; --tag:#3A3326; --tag-ink:#F0C98A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15201C; --paper:#1E2B26; --ink:#EEF3EF; --soft:#A5B6AE;
+  --board:#7FC3AC; --line:#34463F; --key:#27372F; --muted:#1A2521; --tag:#3A3326; --tag-ink:#F0C98A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+.num{font-family:"Baloo 2","Noto Sans TC",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid var(--board);outline-offset:3px}
+.hidden{display:none!important}
+
+.title{font-size:clamp(2rem,7vw,3rem);font-weight:900;margin:8px 0 4px;letter-spacing:.02em;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;font-size:1.05rem}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:6px;margin-bottom:20px}
+.tab{border:0;background:transparent;border-radius:11px;padding:12px 8px;font-weight:900;font-size:1.08rem;color:var(--soft)}
+.tab[aria-selected="true"]{background:var(--board);color:#fff}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#10201A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#10201A}}
+
+.panel{display:grid;gap:18px}
+.step{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.step h2{font-size:1.05rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step h2 .n{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--board);color:var(--paper);font-family:"Baloo 2",sans-serif;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--key);border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800}
+.chip[aria-pressed="true"]{border-color:var(--board);background:var(--board);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#10201A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#10201A}}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.row .lab{font-weight:700;color:var(--soft);font-size:.95rem}
+.note{font-size:.92rem;color:var(--soft);margin:10px 0 0}
+
+.units{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.unit{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:2px solid transparent}
+.unit.on{background:var(--muted);border-color:var(--line)}
+.unit label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.unit input{width:22px;height:22px;accent-color:var(--board);flex:none}
+.unit .u-name{font-weight:700}
+.unit .u-no{color:var(--soft);font-size:.9rem;white-space:nowrap}
+.unit .u-game{font-size:.85rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--tag);color:var(--tag-ink)}
+.unit .u-none{font-size:.85rem;color:var(--soft);white-space:nowrap}
+
+.result h2{font-size:1.15rem;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover{border-color:var(--board)}
+.card .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card .g{font-size:.8rem;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--tag);color:var(--tag-ink)}
+.card .unitname{font-size:.85rem;color:var(--soft)}
+.card strong{font-size:1.2rem;font-weight:900}
+.card p{margin:0;color:var(--soft);font-size:.95rem}
+.card .go{margin-top:auto;align-self:flex-start;background:var(--board);color:#fff;border-radius:10px;padding:6px 14px;font-weight:800;font-size:.95rem}
+:root[data-theme="dark"] .card .go{color:#10201A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card .go{color:#10201A}}
+.empty{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:18px;color:var(--soft);text-align:center}
+
+.grade{display:grid;gap:10px}
+.grade h2{font-size:1.25rem;margin:6px 0 0}
+
+.foot{margin-top:32px;padding-top:16px;border-top:2px solid var(--line);text-align:center;color:var(--soft)}
+.foot p{margin:0 0 10px;font-size:.95rem}
+.social{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.social a{display:inline-block;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 18px;color:var(--board);font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <h1 class="title">數學大挑戰總覽</h1>
+  <p class="sub">選課本版本和段考範圍，馬上找到要練的遊戲</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabFind" aria-selected="true" aria-controls="find">依課本和段考找</button>
+    <button class="tab" role="tab" id="tabAll" aria-selected="false" aria-controls="all">全部遊戲</button>
+  </div>
+
+  <section class="panel" id="find" role="tabpanel" aria-labelledby="tabFind">
+    <div class="step">
+      <h2><span class="n">1</span>年級和學期</h2>
+      <div class="chips" id="gradeChips"></div>
+    </div>
+    <div class="step">
+      <h2><span class="n">2</span>課本版本</h2>
+      <div class="chips" id="verChips"></div>
+    </div>
+    <div class="step">
+      <h2><span class="n">3</span>段考範圍</h2>
+      <div class="row">
+        <span class="lab">這學期有</span>
+        <div class="chips" id="countChips"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="lab">要考</span>
+        <div class="chips" id="examChips"></div>
+      </div>
+      <p class="note">各校段考範圍不一樣。這裡先照課本單元順序分好，請依學校公告勾選或取消單元。</p>
+    </div>
+    <div class="step">
+      <h2><span class="n">4</span>範圍裡的單元</h2>
+      <ul class="units" id="units"></ul>
+    </div>
+    <div class="result">
+      <h2 id="resultTitle">這次可以練的大挑戰</h2>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="all" role="tabpanel" aria-labelledby="tabAll"></section>
+
+  <footer class="foot">
+    <p>追蹤老師媽咪，看更多數學小遊戲</p>
+    <div class="social">
+      <a href="https://www.instagram.com/teacher_liujikan/" target="_blank" rel="noopener">Instagram　@teacher_liujikan</a>
+      <a href="https://www.threads.com/@teacher_liujikan?hl=zh-tw" target="_blank" rel="noopener">Threads　@teacher_liujikan</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // 遊戲網址：全部放在 cm-mm repo，公分毫米在最外層，其他是 cm-mm/<資料夾>/
+  var BASE='https://teacher-liujikan.github.io/cm-mm/';
+  var GAMES={
+    num10000:  {t:'10000 以內的數大挑戰', g:'三上', d:'位值、合起來、多 1、10、100、1000', path:'num10000/'},
+    addsub:    {t:'四位數加減大挑戰', g:'三上', d:'進位、退位的直式加減和應用題', path:'addsub/'},
+    cmmm:      {t:'公分毫米大挑戰', g:'三上', d:'公分和毫米互換、幾公分幾毫米', path:''},
+    multiply:  {t:'乘法大挑戰',     g:'三上', d:'二、三位數乘一位數和應用題', path:'multiply/'},
+    shape:     {t:'角和形狀大挑戰', g:'三上', d:'數角、找直角、邊和頂點', path:'angle-shape/'},
+    area:      {t:'面積大挑戰',     g:'三上', d:'數方格、平方公分、比一比', path:'area/'},
+    division:  {t:'除法大挑戰',     g:'三上', d:'平分、每幾個一份、有餘數', path:'division/'},
+    liter:     {t:'公升毫升大挑戰', g:'三上', d:'公升和毫升互換、容量加減', path:'liter/'},
+    weight:    {t:'公斤公克大挑戰', g:'三上', d:'公斤和公克互換、重量加減', path:'kg-g/'},
+    fraction3: {t:'分數大挑戰',     g:'三上', d:'看圖寫分數、幾個幾分之一、同分母加減', path:'fraction3/'},
+    circle:    {t:'圓大挑戰',       g:'三上', d:'半徑、直徑、圓和正方形', path:'circle/'},
+    pattern:   {t:'找規律大挑戰',   g:'三上', d:'數列規律、圖形規律、生活規律', path:'pattern/'},
+    time:      {t:'時間大挑戰',     g:'三下', d:'時、分、秒互換和時間加減', path:'time/'},
+    bignum:    {t:'大數大挑戰',     g:'四上', d:'幾萬、位值、一億以內的數', path:'bignum/'},
+    mul4:      {t:'多位數乘法大挑戰', g:'四上', d:'二、三位數乘二位數，末尾有 0', path:'multiply4/'},
+    angle:     {t:'角度大挑戰',     g:'四上', d:'直角平角周角、看量角器', path:'angle/'},
+    div4:      {t:'多位數除法大挑戰', g:'四上', d:'除以二位數、估商、有餘數', path:'division4/'},
+    km:        {t:'公里大挑戰',     g:'四上', d:'公里和公尺互換、距離加減', path:'km/'},
+    tri:       {t:'三角形大挑戰',   g:'四上', d:'正三角形、等腰三角形、三角形種類', path:'triangle/'},
+    decimal:   {t:'小數大挑戰',     g:'四上', d:'0.1 和 0.01、位值、公尺和公分', path:'decimal/'},
+    qty:       {t:'數量關係大挑戰', g:'四上', d:'看表格找規律：和、差、倍數', path:'quantity/'},
+    operations:{t:'四則運算大挑戰', g:'四上', d:'先乘除後加減、括號、兩步驟應用題', path:'operations/'},
+    fraction4: {t:'假分數大挑戰',   g:'四上', d:'假分數和帶分數互換、同分母加減', path:'fraction4/'},
+    chart:     {t:'統計圖大挑戰',   g:'四上', d:'讀長條圖、折線圖、比一比', path:'chart/'}
+  };
+  // 各版本單元順序（115 學年課程計畫）；第二欄是對應的遊戲
+  var BOOK={
+    '三上':{
+      '康軒':[['10000 以內的數','num10000'],['四位數的加減','addsub'],['毫米','cmmm'],['乘法','multiply'],['角','shape'],['面積','area'],['除法','division'],['公升和毫升','liter'],['分數','fraction3']],
+      '南一':[['數到 10000','num10000'],['四位數的加減','addsub'],['乘法','multiply'],['幾毫米','cmmm'],['角、正方形和長方形','shape'],['除法','division'],['公升和毫升','liter'],['分數','fraction3'],['圓','circle']],
+      '翰林':[['10000 以內的數','num10000'],['10000 以內的加減','addsub'],['毫米與數線','cmmm'],['乘法','multiply'],['角與形狀','shape'],['除法','division'],['公斤與公克','weight'],['分數','fraction3'],['列表與規律','pattern']]
+    },
+    '四上':{
+      '康軒':[['一億以內的數','bignum'],['整數的乘法','mul4'],['角度','angle'],['整數的除法','div4'],['公里','km'],['三角形','tri'],['小數','decimal'],['整數四則計算','operations'],['分數','fraction4'],['統計圖','chart']],
+      '南一':[['一億以內的數','bignum'],['乘法','mul4'],['角度','angle'],['除法','div4'],['三角形','tri'],['分數','fraction4'],['數量關係','qty'],['整數四則','operations'],['小數','decimal'],['長度','km']],
+      '翰林':[['一億以內的數','bignum'],['乘法','mul4'],['角度','angle'],['除法','div4'],['公里','km'],['假分數與帶分數','fraction4'],['三角形與全等','tri'],['兩步驟問題與併式','operations'],['二位小數','decimal'],['統計圖表','chart']]
+    }
+  };
+  var EXAMS={2:['第一次','第二次'],3:['第一次','第二次','第三次']};
+
+  var st={grade:'三上', ver:'康軒', count:2, exam:0, picked:null};
+  try{ var saved=JSON.parse(localStorage.getItem('mc-hub')||'null'); if(saved&&BOOK[saved.grade]&&BOOK[saved.grade][saved.ver]){ st.grade=saved.grade; st.ver=saved.ver; st.count=saved.count===3?3:2; st.exam=Math.min(saved.exam||0,st.count-1); } }catch(e){}
+  function save(){ try{ localStorage.setItem('mc-hub',JSON.stringify({grade:st.grade,ver:st.ver,count:st.count,exam:st.exam})); }catch(e){} }
+
+  var $=function(id){return document.getElementById(id);};
+  function chips(el,list,cur,onPick,label){
+    el.innerHTML=list.map(function(v,i){ var val=typeof v==='object'?v[0]:v, txt=typeof v==='object'?v[1]:v;
+      return '<button class="chip" aria-pressed="'+(String(val)===String(cur))+'" data-v="'+val+'">'+txt+'</button>'; }).join('');
+    el.onclick=function(e){ var b=e.target.closest('button'); if(b) onPick(b.dataset.v); };
+  }
+  // 照單元順序平均分成 count 段
+  function preset(){
+    var n=BOOK[st.grade][st.ver].length, per=n/st.count, a=Math.round(per*st.exam), b=Math.round(per*(st.exam+1));
+    st.picked=[]; for(var i=0;i<n;i++) st.picked.push(i>=a&&i<b);
+  }
+  function card(id,unitLabel){
+    var g=GAMES[id];
+    return '<a class="card" href="'+BASE+g.path+'" target="_blank" rel="noopener">'+
+      '<span class="top"><span class="g">'+g.g+'</span>'+(unitLabel?'<span class="unitname">'+unitLabel+'</span>':'')+'</span>'+
+      '<strong>'+g.t+'</strong><p>'+g.d+'</p><span class="go">開始玩</span></a>';
+  }
+  function renderFind(){
+    chips($('gradeChips'),[['三上','三年級上學期'],['四上','四年級上學期']],st.grade,function(v){ st.grade=v; preset(); save(); renderFind(); });
+    chips($('verChips'),['康軒','南一','翰林'],st.ver,function(v){ st.ver=v; preset(); save(); renderFind(); });
+    chips($('countChips'),[[2,'兩次段考'],[3,'三次段考']],st.count,function(v){ st.count=+v; st.exam=Math.min(st.exam,st.count-1); preset(); save(); renderFind(); });
+    chips($('examChips'),EXAMS[st.count].map(function(x,i){return [i,x+'段考'];}),st.exam,function(v){ st.exam=+v; preset(); save(); renderFind(); });
+    var list=BOOK[st.grade][st.ver];
+    if(!st.picked||st.picked.length!==list.length) preset();
+    $('units').innerHTML=list.map(function(u,i){
+      var g=u[1]?'<span class="u-game">'+GAMES[u[1]].t+'</span>':'<span class="u-none">還沒有大挑戰</span>';
+      return '<li class="unit'+(st.picked[i]?' on':'')+'"><label><input type="checkbox" id="u'+i+'" data-i="'+i+'"'+(st.picked[i]?' checked':'')+'>'+
+        '<span class="u-no">第 '+(i+1)+' 單元</span><span class="u-name">'+u[0]+'</span></label>'+g+'</li>'; }).join('');
+    $('units').onchange=function(e){ var i=+e.target.dataset.i; st.picked[i]=e.target.checked; renderFind(); };
+    var hits=[]; list.forEach(function(u,i){ if(st.picked[i]&&u[1]) hits.push(card(u[1],'第 '+(i+1)+' 單元 '+u[0])); });
+    $('resultTitle').textContent=st.ver+'版 '+st.grade+' '+EXAMS[st.count][st.exam]+'段考可以練的大挑戰';
+    $('cards').innerHTML=hits.length?hits.join(''):'<div class="empty">勾選的單元還沒有大挑戰，可以到「全部遊戲」看看。</div>';
+  }
+  function renderAll(){
+    var groups=[['三年級',['三上','三下']],['四年級',['四上']]], h='';
+    groups.forEach(function(gp){
+      var ids=Object.keys(GAMES).filter(function(k){return gp[1].indexOf(GAMES[k].g)>=0;});
+      h+='<div class="grade"><h2>'+gp[0]+'（'+ids.length+' 個）</h2><div class="cards">'+ids.map(function(k){return card(k);}).join('')+'</div></div>';
+    });
+    $('all').innerHTML=h;
+  }
+  function tab(which){
+    var find=which==='find';
+    $('tabFind').setAttribute('aria-selected',find); $('tabAll').setAttribute('aria-selected',!find);
+    $('find').classList.toggle('hidden',!find); $('all').classList.toggle('hidden',find);
+  }
+  $('tabFind').onclick=function(){ tab('find'); };
+  $('tabAll').onclick=function(){ tab('all'); };
+  preset(); renderFind(); renderAll();
+})();
+</script>
+<script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
