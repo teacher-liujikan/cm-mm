@@ -265,9 +265,56 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .plegend i{width:1.1em;height:1.1em;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
 .ptitle{text-align:center;font-weight:800;margin-bottom:4px}
 .plegend .lg-q{display:none}.hintmode .plegend .lg-q{display:inline-flex}.hintmode .plegend .lg-a{display:none}
+
+/* ---------- 練習單（A4，一頁 8 格） ---------- */
+.sheetbox{margin-top:18px;background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.sheetbox>span{color:var(--soft);font-size:.92rem}
+.sheetrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:6px;font-weight:700}
+.sheetrow select{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--key);color:var(--ink)}
+.sheetrow input{width:1.2em;height:1.2em;vertical-align:-.2em}
+.sheetrow .k{margin-left:auto;padding:10px 18px}
+#sheet{color-scheme:light;--paper:#fff;--ink:#1F2E28;--soft:#5B6D65;--board:#2F5D50;--ok:#2E8B57;--bad:#D2493F;--line:#B8C4BD;--candy:#F08A4B;--candy-edge:#B85A22;--plate:#F3EBD6;--left:#2E9B5F;--blue:#3C7DD9;--blue-soft:#D6E6FA;--key:#fff;--key-shadow:#B9C9C0;color:var(--ink);background:#8a958f;padding:12px 0 30px;min-height:100vh}
+.shbar{max-width:210mm;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 10px;color:#fff}
+.shbar .go{width:auto;margin:0;padding:10px 20px;font-size:1.05rem}
+.shbar span{font-size:.9rem;flex-basis:100%}
+.sh-pg{width:210mm;height:297mm;box-sizing:border-box;padding:11mm 12mm 9mm;margin:0 auto 12px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.sh-phead{display:flex;flex-direction:column;gap:3mm;margin-bottom:4mm}
+.sh-pt{display:flex;align-items:baseline;gap:5mm;border-bottom:.6mm solid var(--ink);padding-bottom:2mm}
+.sh-pt b{font-size:17pt;font-weight:900}.sh-pt span{font-size:12pt;font-weight:700;color:var(--soft)}
+.sh-pn{font-size:11pt;font-weight:500;text-align:right}
+.sh-pgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);border:.5mm solid var(--ink);min-height:0}
+.sh-pcell{position:relative;border:.25mm solid var(--ink);padding:3mm 3mm 3mm 11mm;overflow:hidden;min-height:0}
+.sh-pno{position:absolute;left:2.5mm;top:2.5mm;width:6.5mm;height:6.5mm;border-radius:50%;border:.4mm solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:10pt;font-family:"Baloo 2",sans-serif}
+.sh-pq{font-size:15pt;font-weight:700;line-height:1.7;display:flex;flex-wrap:wrap;align-items:center;gap:.25em}
+.sh-pq.story{display:block;font-size:12.5pt;line-height:1.75}
+.sh-pq .num{font-size:1.08em}
+.sh-pq .qpic{flex-basis:100%;max-width:none;margin:0 0 1mm}
+.sh-pq svg.pic{display:block;max-width:100%!important;max-height:32mm;margin:0 auto}
+.sh-pq.story .qpic svg.pic{max-height:22mm}
+.sh-pblank{display:inline-block;min-width:16mm;height:8.5mm;border:.4mm solid var(--ink);border-radius:1.5mm;vertical-align:middle;margin:0 .15em}
+.frac .sh-pblank{min-width:9mm;height:7mm}
+.sh-plead{display:flex;align-items:center;gap:.35em;flex-wrap:wrap;font-size:14pt;font-weight:800;margin:1mm 0}
+.sh-plead svg{max-height:22mm;width:auto}
+.sh-pcirc{display:inline-block;width:8mm;height:8mm;border:.4mm solid var(--ink);border-radius:50%;vertical-align:middle}
+.sh-popts{display:flex;flex-wrap:wrap;gap:1.5mm 6mm;font-size:12.5pt;font-weight:700}
+.sh-popt{display:inline-flex;align-items:center;gap:1.2mm}.sh-popt i{font-style:normal}
+.sh-popts.big .sh-popt svg{max-height:17mm;width:auto;max-width:34mm}
+.sh-pfoot{font-size:8pt;color:var(--soft);text-align:center;margin-top:2.5mm}
+.sh-pans{columns:2;column-gap:8mm;margin:2mm 0 0;padding-left:8mm;font-size:11.5pt;flex:1}
+.sh-pans li{break-inside:avoid;margin-bottom:2.2mm}.sh-pans b{font-size:13pt}.sh-pans small{display:block;color:var(--soft);font-size:9pt;line-height:1.35}
+@page{size:A4 portrait;margin:0}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  #wrapMain,.shbar{display:none!important}
+  #sheet{background:#fff;padding:0;min-height:0}
+  .sh-pg{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  .sh-pg:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 
-<div class="wrap">
+<div id="sheet" class="hidden"></div>
+<div class="wrap" id="wrapMain">
 
   <section id="start">
     <h1 class="title">時間大挑戰</h1>
@@ -294,6 +341,15 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       <button class="mode" data-mode="timed" aria-pressed="false"><strong>60 秒挑戰</strong><span>看看一分鐘能答對幾題</span></button>
     </div>
     <button class="go" id="goBtn">開始！</button>
+    <div class="sheetbox">
+      <strong>印成練習單（A4，一頁 8 格）</strong>
+      <span>照上面選的關卡出題，每一格留空白可以寫算式。可以列印，也可以存成 PDF。</span>
+      <div class="sheetrow">
+        <label>張數 <select id="shPages"><option value="1">1 張（8 題）</option><option value="2">2 張（16 題）</option><option value="3">3 張（24 題）</option><option value="4">4 張（32 題）</option></select></label>
+        <label><input type="checkbox" id="shAns" checked> 最後附解答頁</label>
+        <button class="k small" id="shBtn">做練習單</button>
+      </div>
+    </div>
   </section>
 
   <section id="game" class="hidden">
@@ -1051,6 +1107,44 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     show('end');
   }
   $('goBtn').addEventListener('click', start);
+  // ---------- 練習單：A4 一頁 8 格，用瀏覽器的列印存成 PDF ----------
+  var CIRC='①②③④⑤⑥';
+  function sheetQ(lv){ // 只出能寫在紙上的題目：填空、選一選、直式
+    for(var g=0;g<12;g++){ var L=lv||pick(LVS), q=GENS[L](); q.lv=L;
+      if(!q.act) return q;
+      if(q.act.type==='choice'||q.act.type==='vert') return q; }
+    return null; }
+  function sheetHTML(q){
+    if(!q.act) return q.html.replace('{B}','<span class="sh-pblank"></span>');
+    if(q.act.type==='vert') return q.html.replace(/，照順序[^。]*。?/,'。');
+    var lead=q.act.lead?'<div class="sh-plead">'+q.act.lead.replace('<span class="cslot"></span>','<span class="sh-pcirc"></span>')+'</div>':'';
+    return q.html+lead+'<div class="sh-popts'+(q.act.big?' big':'')+'">'+q.act.opts.map(function(o,i){ return '<span class="sh-popt"><i>'+CIRC[i]+'</i>'+o.h+'</span>'; }).join('')+'</div>'; }
+  function sheetAns(q){
+    if(!q.act) return String(q.ans);
+    if(q.act.type==='vert') return q.explain;
+    var k=0; q.act.opts.forEach(function(o,i){ if(o.v===q.act.ans) k=i; });
+    var t=q.act.opts[k].h.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'');
+    return CIRC[k]+(t?' '+t:''); }
+  function buildSheet(){
+    var lv=st.lv, pages=+$('shPages').value, need=pages*8, qs=[], seen={}, guard=0, name=lv?document.querySelector('.lv[data-lv="'+lv+'"] strong').firstChild.textContent.replace(/^第 \d+ 關：/,''):'大混合';
+    while(qs.length<need && guard++<need*30){ var q=sheetQ(lv===0?LVS[guard%LVS.length]:lv); if(!q) continue; var key=q.html+(q.act&&q.act.lead||''); if(seen[key]&&guard<need*20) continue; seen[key]=1; qs.push(q); }
+    var title=document.querySelector('#start .title').textContent.replace('大挑戰','')+'練習單', h='';
+    h+='<div class="shbar"><button class="k small" id="shBack">← 回去</button><button class="k small" id="shAgain">換一批題目</button><button class="go" id="shPrint">列印／存成 PDF</button><span>紙張選 A4、直向；邊界選「無」或「預設」都可以。</span></div>';
+    for(var p=0;p<pages;p++){
+      h+='<div class="sh-pg"><div class="sh-phead"><div class="sh-pt"><b>'+title+'</b><span>'+name+(pages>1?'　第 '+(p+1)+' 張':'')+'</span></div><div class="sh-pn">____ 年 ____ 班　座號 ____　姓名 ____________　日期 ____ / ____</div></div><div class="sh-pgrid">';
+      for(var i=0;i<8;i++){ var q2=qs[p*8+i]; h+='<div class="sh-pcell"><span class="sh-pno">'+(p*8+i+1)+'</span>'+(q2?'<div class="sh-pq'+(q2.story||q2.act?' story':'')+'">'+sheetHTML(q2)+'</div>':'')+'</div>'; }
+      h+='</div><div class="sh-pfoot">數學一直練就對了　© 老師媽咪／范范老師</div></div>';
+    }
+    if($('shAns').checked){
+      h+='<div class="sh-pg"><div class="sh-phead"><div class="sh-pt"><b>'+title+'　解答</b><span>'+name+'</span></div></div><ol class="sh-pans">'+qs.map(function(q){ return '<li><b>'+sheetAns(q)+'</b>'+(q.act&&q.act.type==='vert'?'':'<small>'+q.explain+'</small>')+'</li>'; }).join('')+'</ol><div class="sh-pfoot">數學一直練就對了　© 老師媽咪／范范老師</div></div>';
+    }
+    var el=$('sheet'); el.innerHTML=h; el.classList.remove('hidden'); $('wrapMain').classList.add('hidden'); window.scrollTo(0,0);
+    $('shBack').onclick=function(){ el.classList.add('hidden'); el.innerHTML=''; $('wrapMain').classList.remove('hidden'); };
+    $('shAgain').onclick=buildSheet;
+    $('shPrint').onclick=function(){ window.print(); };
+    window.__sheet=qs;
+  }
+  $('shBtn').addEventListener('click', buildSheet);
   $('againBtn').addEventListener('click', start);
   $('menuBtn').addEventListener('click', function(){ pills(); show('start'); });
   $('quitBtn').addEventListener('click', finish);
