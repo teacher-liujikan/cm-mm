@@ -254,6 +254,17 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
 .q .qpic.wide{max-width:560px}
 .cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* 一步一步的提示 */
+.feedback .hstep{text-align:left;max-width:34em;margin:4px auto 0;padding:6px 10px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);opacity:.75}
+.feedback .hstep.now{opacity:1;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.feedback .hstep b{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--board);color:var(--paper);font-size:.85em;margin-right:6px}
+/* 圖下面的說明：顏色代表什麼 */
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-weight:700;font-size:1rem}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend i{width:1.1em;height:1.1em;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+.ptitle{text-align:center;font-weight:800;margin-bottom:4px}
+.plegend .lg-q{display:none}.hintmode .plegend .lg-q{display:inline-flex}.hintmode .plegend .lg-a{display:none}
 </style>
 
 <div class="wrap">
@@ -813,7 +824,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function fills(spec){ var f=[]; spec.forEach(function(x){ for(var i=0;i<x[0];i++) f.push(x[1]); }); return f; }
   // 三種表徵：長條、圓形、裝在盒子裡（一盒 n 個）
   function kindFor(n){ var ks=['bar']; if(n<=8) ks.push('pie'); if(n<=12) ks.push('box'); return pick(ks); }
-  function colOf(f){ return f==='blue'?'var(--blue)':f==='candy'?'var(--candy)':f==='cross'?'var(--plate)':'var(--paper)'; }
+  function colOf(f){ return f==='blue'?'var(--blue)':f==='candy'?'var(--candy)':f==='left'?'var(--left)':f==='cross'?'var(--plate)':'var(--paper)'; }
   function crossAt(x,y,r){ return '<line x1="'+(x-r)+'" y1="'+(y-r)+'" x2="'+(x+r)+'" y2="'+(y+r)+'" stroke="var(--bad)" stroke-width="3"/><line x1="'+(x+r)+'" y1="'+(y-r)+'" x2="'+(x-r)+'" y2="'+(y+r)+'" stroke="var(--bad)" stroke-width="3"/>'; }
   // 圓形：每個圓平分 n 份，fills 的寫法和長條一樣（超過 n 份就畫下一個圓）
   function pieF(p,animate){
@@ -830,17 +841,24 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return svgWrap(PER*CW,10+Math.ceil(B/PER)*(2*R+18),s,B>1?1.2:1.4,'圓形分數圖'); }
   // 盒子：一盒裝 n 個，塗色的是拿走（或有顏色）的
   function boxF(p,animate){
-    var n=p.n, B=Math.max(1,Math.ceil(p.fills.length/n)), cols=n<=5?n:Math.ceil(n/2), rows=Math.ceil(n/cols), G=36, r=13, bw=cols*G+16, bh=rows*G+16, PER=Math.min(B,bw>180?2:3), s='', order=0;
+    var n=p.n, G0=p.legend?46:36, B=Math.max(1,Math.ceil(p.fills.length/n)), cols=n<=5?n:Math.ceil(n/2), rows=Math.ceil(n/cols), G=G0, r=G0>40?17:13, bw=cols*G+16, bh=rows*G+16, PER=Math.min(B,bw>180?2:3), s='', order=0;
     var total=p.fills.filter(function(f){ return f; }).length, step=Math.min(.16,2/Math.max(total,1));
     for(var b=0;b<B;b++){ var x0=8+(b%PER)*(bw+16), y0=16+Math.floor(b/PER)*(bh+28);
       s+='<path d="M'+(x0+10)+' '+(y0-10)+' H'+(x0+bw-10)+' L'+(x0+bw)+' '+y0+' H'+x0+' Z" fill="var(--plate)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>';
       s+='<rect x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+bh+'" rx="6" fill="var(--plate)" stroke="var(--ink)" stroke-width="3"/>';
       for(var i=0;i<n;i++){ var f=p.fills[b*n+i]||'', cx=x0+8+(i%cols)*G+G/2, cy=y0+8+Math.floor(i/cols)*G+G/2;
         s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>';
-        if(f){ s+='<g class="c"'+dl(animate,order,step)+'>'+(f==='cross'?crossAt(cx,cy,8):'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+colOf(f)+'" stroke="var(--ink)" stroke-width="1.5"/>')+'</g>'; order++; }
+        if(f&&p.still&&p.still[f]){ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+colOf(f)+'" stroke="var(--ink)" stroke-width="1.5"/>'; }
+        else if(f){ s+='<g class="c"'+dl(animate,order,step)+'>'+(f==='cross'?crossAt(cx,cy,8):'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+colOf(f)+'" stroke="var(--ink)" stroke-width="1.5"/>')+'</g>'; order++; }
         if(p.num) s+=T(cx,cy+5,(i+1)+'',13,f==='blue'?'#fff':'var(--soft)'); } }
     return svgWrap(8+PER*(bw+16),16+Math.ceil(B/PER)*(bh+28)-12,s,B>1?1.2:1.5,'盒子分數圖'); }
-  function drawPic(p,animate){ return p.kind==='pie' ? (p.fills?pieF(p,animate):pie(p.n,p.k,animate,true)) : p.kind==='box' ? boxF(p,animate) : bars(p,animate); }
+  // p.reveal：{顏色:第幾步提示才畫出來}；p.legend：[[顏色, 說明, 第幾步才出現, 還沒算出來時的說明]]；p.title：圖上面的一句話
+  function drawPic(p,animate,hint){ var q=p, step=hint===true?1:hint;
+    if(p.reveal&&step){ q={}; for(var k in p) q[k]=p[k]; q.fills=p.fills.map(function(f){ return (p.reveal[f]||0)>step?'':f; }); q.still={}; for(var t in p.reveal) if(p.reveal[t]<step) q.still[t]=1; }
+    var svg=q.kind==='pie' ? (q.fills?pieF(q,animate):pie(q.n,q.k,animate,true)) : q.kind==='box' ? boxF(q,animate) : bars(q,animate), lg='';
+    (p.legend||[]).forEach(function(e){ if(step&&e[2]>step) return; var dot='<i style="background:'+colOf(e[0])+'"></i>';
+      lg+=e[3]?'<span class="lg-a">'+dot+e[1]+'</span><span class="lg-q"><i style="background:var(--paper)"></i>'+e[3]+'</span>':'<span>'+dot+e[1]+'</span>'; });
+    return (p.title?'<div class="ptitle">'+p.title+'</div>':'')+svg+(lg?'<div class="plegend">'+lg+'</div>':''); }
 
   function barsPic(n,total,extra){ // total 份塗藍，extra 份塗橘，補滿整條
     var f=fills([[total,'blue'],[extra||0,'candy']]); while(f.length%n) f.push(''); return {kind:kindFor(n),n:n,fills:f,label:true}; }
@@ -962,7 +980,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     if(st.mode==='practice'){ st.retry.forEach(function(r){ r.wait--; }); if(st.retry.length&&st.retry[0].wait<=0) q=st.retry.shift().q; }
     st.isRetry=!!q;
     if(!q){ do{ q=makeQ(st.lv); guard++; } while(q.html===st.lastKey && guard<10); }
-    st.lastKey=q.html; st.cur=q; st.input=''; st.tries=0; st.locked=false;
+    st.lastKey=q.html; st.cur=q; st.input=''; st.tries=0; st.hintStep=0; st.locked=false; hintLabel();
     $('retryChip').classList.toggle('hidden',!st.isRetry);
     $('fb').className='feedback'; $('fb').innerHTML='';
     $('picArea').classList.add('hidden'); $('nextBtn').classList.add('hidden');
@@ -974,7 +992,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function showPic(cap,hintMode){
     var q=st.cur; if(!q.pic || (hintMode && q.hintPic===false)){ $('picArea').classList.add('hidden'); return; }
     $('picCap').textContent=cap||q.cap; $('picArea').classList.remove('hidden');
-    $('pic').classList.toggle('hintmode',!!hintMode); $('pic').innerHTML=drawPic(q.pic,true,!!hintMode);
+    $('pic').classList.toggle('hintmode',!!hintMode); $('pic').innerHTML=drawPic(q.pic,true,hintMode||false);
   }
   function nextUI(label){ var b=$('nextBtn'); b.textContent=label; b.classList.remove('hidden'); }
 
@@ -1006,14 +1024,22 @@ h2{font-size:1.1rem;margin:22px 0 10px}
         if(st.mode==='timed') later(newQ, act?1800:1500);
         else { st.retry.push({q:q,wait:3}); if(!act) showPic(); nextUI('我看懂了，下一題'); }
       } else {
-        fb.className='feedback bad'; fb.innerHTML='再想想看！<small>'+q.hint+'</small>';
+        giveHint('再想想看！','feedback bad');
         if(act){ if(st.widget.mark) st.widget.mark(); }
-        else { showPic(q.hint,true); st.input=''; setTimeout(updateBlank, 400); }
+        else { st.input=''; setTimeout(updateBlank, 400); }
       }
     }
   }
-  function hint(){ if(st.locked||st.mode!=='practice') return; var q=st.cur;
-    $('fb').className='feedback'; $('fb').innerHTML='提示<small>'+q.hint+'</small>'; if(!q.act) showPic(q.hint,true); }
+  // 提示一步一步給：q.hints 是一串提示（沒有就只有 q.hint 一個），每按一次多看一步；圖也跟著一步一步畫出來
+  function hintList(q){ return (q.hints&&q.hints.length)?q.hints:[q.hint]; }
+  function hintLabel(){ var q=st.cur, n=q?hintList(q).length:1, more=q&&st.hintStep>0&&st.hintStep<n, t=more?'下一個提示':(st.hintStep>=n&&n>1?'再看提示':null);
+    $('hintBtn').textContent=t||'看提示'; $('actHint').textContent=t||'提示'; }
+  function giveHint(head,cls){ var q=st.cur, hs=hintList(q), n=hs.length, i=Math.min(st.hintStep,n-1), h='';
+    for(var j=0;j<=i;j++) h+='<small class="hstep'+(j===i?' now':'')+'">'+(n>1?'<b>'+(j+1)+'</b>':'')+hs[j]+'</small>';
+    $('fb').className=cls; $('fb').innerHTML=head+(n>1?'（'+(i+1)+'／'+n+'）':'')+h;
+    if(!q.act) showPic(n>1?'第 '+(i+1)+' 步':hs[i],i+1);
+    st.hintStep=Math.min(i+1,n); hintLabel(); }
+  function hint(){ if(st.locked||st.mode!=='practice') return; giveHint('提示','feedback'); }
 
   function press(k){
     if(k==='ok') return submit();

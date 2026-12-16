@@ -254,6 +254,17 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
 .q .qpic.wide{max-width:560px}
 .cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* 一步一步的提示 */
+.feedback .hstep{text-align:left;max-width:34em;margin:4px auto 0;padding:6px 10px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);opacity:.75}
+.feedback .hstep.now{opacity:1;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.feedback .hstep b{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--board);color:var(--paper);font-size:.85em;margin-right:6px}
+/* 圖下面的說明：顏色代表什麼 */
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-weight:700;font-size:1rem}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend i{width:1.1em;height:1.1em;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+.ptitle{text-align:center;font-weight:800;margin-bottom:4px}
+.plegend .lg-q{display:none}.hintmode .plegend .lg-q{display:inline-flex}.hintmode .plegend .lg-a{display:none}
 </style>
 
 <div class="wrap">
@@ -947,7 +958,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     if(st.mode==='practice'){ st.retry.forEach(function(r){ r.wait--; }); if(st.retry.length&&st.retry[0].wait<=0) q=st.retry.shift().q; }
     st.isRetry=!!q;
     if(!q){ do{ q=makeQ(st.lv); guard++; } while(q.html===st.lastKey && guard<10); }
-    st.lastKey=q.html; st.cur=q; st.input=''; st.tries=0; st.locked=false;
+    st.lastKey=q.html; st.cur=q; st.input=''; st.tries=0; st.hintStep=0; st.locked=false; hintLabel();
     $('retryChip').classList.toggle('hidden',!st.isRetry);
     $('fb').className='feedback'; $('fb').innerHTML='';
     $('picArea').classList.add('hidden'); $('nextBtn').classList.add('hidden');
@@ -959,7 +970,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function showPic(cap,hintMode){
     var q=st.cur; if(!q.pic || (hintMode && q.hintPic===false)){ $('picArea').classList.add('hidden'); return; }
     $('picCap').textContent=cap||q.cap; $('picArea').classList.remove('hidden');
-    $('pic').classList.toggle('hintmode',!!hintMode); $('pic').innerHTML=drawPic(q.pic,true,!!hintMode);
+    $('pic').classList.toggle('hintmode',!!hintMode); $('pic').innerHTML=drawPic(q.pic,true,hintMode||false);
   }
   function nextUI(label){ var b=$('nextBtn'); b.textContent=label; b.classList.remove('hidden'); }
 
@@ -991,14 +1002,22 @@ h2{font-size:1.1rem;margin:22px 0 10px}
         if(st.mode==='timed') later(newQ, act?1800:1500);
         else { st.retry.push({q:q,wait:3}); if(!act) showPic(); nextUI('我看懂了，下一題'); }
       } else {
-        fb.className='feedback bad'; fb.innerHTML='再想想看！<small>'+q.hint+'</small>';
+        giveHint('再想想看！','feedback bad');
         if(act){ if(st.widget.mark) st.widget.mark(); }
-        else { showPic(q.hint,true); st.input=''; setTimeout(updateBlank, 400); }
+        else { st.input=''; setTimeout(updateBlank, 400); }
       }
     }
   }
-  function hint(){ if(st.locked||st.mode!=='practice') return; var q=st.cur;
-    $('fb').className='feedback'; $('fb').innerHTML='提示<small>'+q.hint+'</small>'; if(!q.act) showPic(q.hint,true); }
+  // 提示一步一步給：q.hints 是一串提示（沒有就只有 q.hint 一個），每按一次多看一步；圖也跟著一步一步畫出來
+  function hintList(q){ return (q.hints&&q.hints.length)?q.hints:[q.hint]; }
+  function hintLabel(){ var q=st.cur, n=q?hintList(q).length:1, more=q&&st.hintStep>0&&st.hintStep<n, t=more?'下一個提示':(st.hintStep>=n&&n>1?'再看提示':null);
+    $('hintBtn').textContent=t||'看提示'; $('actHint').textContent=t||'提示'; }
+  function giveHint(head,cls){ var q=st.cur, hs=hintList(q), n=hs.length, i=Math.min(st.hintStep,n-1), h='';
+    for(var j=0;j<=i;j++) h+='<small class="hstep'+(j===i?' now':'')+'">'+(n>1?'<b>'+(j+1)+'</b>':'')+hs[j]+'</small>';
+    $('fb').className=cls; $('fb').innerHTML=head+(n>1?'（'+(i+1)+'／'+n+'）':'')+h;
+    if(!q.act) showPic(n>1?'第 '+(i+1)+' 步':hs[i],i+1);
+    st.hintStep=Math.min(i+1,n); hintLabel(); }
+  function hint(){ if(st.locked||st.mode!=='practice') return; giveHint('提示','feedback'); }
 
   function press(k){
     if(k==='ok') return submit();
