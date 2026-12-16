@@ -251,6 +251,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -265,10 +268,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：合起來是多少</strong><span>3 個千和 5 個十是 ( )</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：位值</strong><span>5038 的百位是 ( )</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：多 1、10、100、1000</strong><span>比 3995 多 10 是 ( )</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：拆開來</strong><span>4708 ＝ 4000 ＋ ( ) ＋ 8</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：數到 10000</strong><span>2998、2999、3000、( )</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：使用錢幣</strong><span>3 張 1000 元和 5 個 10 元是 ( ) 元</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：比大小</strong><span>4708 ○ 4780，選 ＞ 或 ＜</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：整數數線</strong><span>箭頭指的數是 ( )</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：積木和數線 <em class="tag5">動手做</em></strong><span>用積木排出 3204</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
@@ -796,7 +799,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     do{ n=rnd(1000,8999); if(Math.random()<.6){ var p=String(step).length; n=Math.floor(n/Math.pow(10,p))*Math.pow(10,p)+(more?Math.pow(10,p)-step:0); } }while(n<1000||n+step>9999||n-step<1000);
     var ans=more?n+step:n-step;
     return {story:true, html:'比 '+N(n)+' '+(more?'多':'少')+' '+N(step)+' 的數是 {B}。', ans:ans, pic:bd(ans,[4-String(step).length],true),
-      cap:n+' '+(more?'＋':'－')+' '+step+' ＝ '+ans, hint:'看'+L4[4-String(step).length]+'位，'+(more?'加':'減')+' 1，'+(more?'滿 10 要進位。':'不夠要退位。'),
+      cap:n+' '+(more?'＋':'－')+' '+step+' ＝ '+ans, hint:'看'+(step===1?'個':L4[4-String(step).length])+'位，'+(more?'加':'減')+' 1，'+(more?'滿 10 要進位。':'不夠要退位。'),
       explain:n+' '+(more?'＋':'－')+' '+step+' ＝ '+ans}; }
   // 第 4 關：拆開來
   function q4(){ var d=[rnd(1,9),rnd(0,9),rnd(1,9),rnd(1,9)]; if(Math.random()<.4) d[1]=0;
@@ -813,8 +816,68 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     var base=rnd(1,8)*1000, t=base+pick([1,2,3,4,6,7,8,9])*100;
     return {html:'把紅色箭頭拖到 '+N(t)+' 的位置。', act:{type:'gauge',kind:'line',min:base,max:base+1000,step:100,tick:100,major:500,target:t},
       hint:'一小格是 100，從 '+base+' 開始一格一格數。', explain:'從 '+base+' 往右數 '+((t-base)/100)+' 格，就是 '+t}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
-  function drawPic(p,animate){ return boardSVG(L4,String(p.n),3,p.hi,animate,p.secret); }
+
+  // ===== 康軒三上第 1 單元：1-1 數到 10000、1-2 使用錢幣、1-3 比大小、1-4 整數數線 =====
+  // 1-1 接著數
+  function qSeq(){ var step=pick([1,10,100,1000]), up=Math.random()<.7, M=step*10, ans, seq=[], i;
+    if(step===1000) ans=up?rnd(4,10)*1000:rnd(1,6)*1000;
+    else { var c=M*rnd(Math.ceil(1200/M)+1,Math.floor(10000/M)); ans=up?(c===10000?c:c+step*rnd(0,2)):c-step*rnd(1,3); }
+    for(i=3;i>=0;i--) seq.push(up?ans-i*step:ans+i*step);
+    if(seq[0]<1000||seq[0]>10000||ans<1000) return qSeq();
+    return {story:false, html:seq.slice(0,3).map(N).join(S('、'))+S('、')+'{B}', ans:ans, hintPic:false, pic:bd(ans,[ans>=10000?0:4-String(step).length],true),
+      cap:'每次'+(up?'多 ':'少 ')+step, hint:'看看前後兩個數差多少？每次都'+(up?'多 ':'少 ')+step+'。', explain:'每次'+(up?'多 ':'少 ')+step+'，'+seq[2]+(up?' ＋ ':' － ')+step+' ＝ '+ans}; }
+  function q3x(){ if(Math.random()<.2){ var st=pick([1,10,100,1000]), n=10000-st;
+      return {story:true, html:'比 '+N(n)+' 多 '+N(st)+' 的數是 {B}。', ans:10000, hintPic:false, pic:bd(10000,[0],true), cap:n+' ＋ '+st+' ＝ 10000（一萬）', hint:'一直進位，10 個千是 1 萬。', explain:n+' ＋ '+st+' ＝ 10000，讀作一萬'}; }
+    return q3(); }
+  function kx1(){ return Math.random()<.5?qSeq():q3x(); }
+  // 1-2 錢幣
+  function qCoin(){ var t=draw('tc',0,2), d, n;
+    if(t===0){ d=[rnd(1,9),rnd(0,9),rnd(0,9),rnd(0,9)]; if(Math.random()<.5) d[rnd(1,3)]=0; n=d[0]*1000+d[1]*100+d[2]*10+d[3];
+      var nm=['張 1000 元','張 100 元','個 10 元','個 1 元'], ps=[]; d.forEach(function(x,i){ if(x) ps.push(N(x)+' '+nm[i]); });
+      return {story:true, html:'撲滿裡有 '+ps.join('、')+'，合起來是 {B} 元。', ans:n, pic:bd(n,[],true), cap:'放進定位板，沒有的位寫 0', hint:'1000 元放千位、100 元放百位、10 元放十位、1 元放個位，沒有的位寫 0。',
+        explain:d.map(function(x,i){ return x+' 個'+L4[i]; }).join('、')+'，是 '+n+' 元'}; }
+    if(t===1){ var k=rnd(11,99); n=k*100;
+      return {story:true, html:'買一臺 '+N(n)+' 元的腳踏車，全部用 100 元鈔票付，要付 {B} 張。', ans:k, pic:bd(n,[0,1]), cap:'看到百位：'+k+' 個百', hint:n+' 是幾個百？從百位往前看。', explain:n+' 是 '+k+' 個百，要付 '+k+' 張 100 元'}; }
+    n=rnd(1000,9999); var p=rnd(0,2), dg=+String(n)[p]; if(dg===0){ n+=Math.pow(10,3-p)*3; dg=3; }
+    var val=dg*Math.pow(10,3-p);
+    return {story:true, html:N(n)+' 的'+L4[p]+'位數字是 '+N(dg)+'，表示 {B}。', ans:val, pic:bd(n,[p]), cap:dg+' 在'+L4[p]+'位，是 '+dg+' 個'+L4[p], hint:dg+' 在'+L4[p]+'位，是 '+dg+' 個'+L4[p]+'。', explain:dg+' 個'+L4[p]+'是 '+val}; }
+  function kx2(){ var r=Math.random(); return r<.3?qCoin():r<.55?q1():r<.8?q2():q4(); }
+  // 1-3 比大小
+  var SIGN=[{h:'＞',v:'>'},{h:'＜',v:'<'}];
+  function near(a){ var p=pick([1,10,100,1000]), b; do{ b=a+p*rnd(-4,4); if(Math.random()<.3) b=+String(a).split('').sort(function(){ return Math.random()-.5; }).join(''); }while(b===a||b<1000||b>9999); return b; }
+  function kx3(){ var t=draw('t3x',0,3), a=rnd(1000,9999), b=near(a);
+    if(t<=1){ var hi=0, A=String(a), B=String(b); while(A[hi]===B[hi]) hi++;
+      return {html:'比比看，選 ＞ 或 ＜。', act:{type:'choice',ans:a>b?'>':'<',opts:SIGN,lead:N(a)+'<span class="cslot"></span>'+N(b)},
+        hint:'從千位開始比；一樣大，再比百位、十位、個位。', explain:'從千位比起，'+L4[hi]+'位不一樣：'+A[hi]+(a>b?' 比 ':' 比 ')+B[hi]+(a>b?' 大':' 小')+'，所以 '+a+(a>b?' ＞ ':' ＜ ')+b}; }
+    if(t===2){ var c; do{ c=near(a); }while(c===b); var big=Math.random()<.5, arr=[a,b,c], w=big?Math.max(a,b,c):Math.min(a,b,c);
+      return {html:'哪一個數最'+(big?'大':'小')+'？', act:{type:'choice',ans:w,opts:arr.map(function(x){ return {h:N(x),v:x}; })},
+        hint:'從千位開始比；一樣大，再比下一位。', explain:arr.slice().sort(function(x,y){ return y-x; }).join(' ＞ ')+'，最'+(big?'大':'小')+'的是 '+w}; }
+    var ds=shuf([0,1,2,3,4,5,6,7,8,9]).slice(0,4), mx=Math.random()<.5, so=ds.slice().sort(function(x,y){ return mx?y-x:x-y; });
+    if(!mx&&so[0]===0){ so[0]=so[1]; so[1]=0; }
+    var an=+so.join('');
+    return {story:true, html:'用數字卡 '+ds.map(N).join('、')+' 排出最'+(mx?'大':'小')+'的四位數，是 {B}。', ans:an, hintPic:false, pic:bd(an,[0]), cap:mx?'大的數字排前面':'小的數字排前面（千位不能是 0）',
+      hint:mx?'千位放最大的數字，再來百位、十位、個位。':'千位放最小的數字，可是千位不能放 0。', explain:(mx?'從大排到小':'從小排到大，千位不能是 0')+'：'+an}; }
+  // 1-4 數線
+  function numline(p,animate){ var W=560, X0=34, X1=526, n=(p.max-p.min)/p.step, dx=(X1-X0)/n, s='<line x1="'+(X0-14)+'" y1="60" x2="'+(X1+14)+'" y2="60" stroke="var(--ink)" stroke-width="3"/>', i;
+    for(i=0;i<=n;i++){ var x=X0+i*dx, v=p.min+i*p.step, lab=p.labels.indexOf(v)>=0; s+='<line x1="'+x+'" y1="'+(lab?46:51)+'" x2="'+x+'" y2="60" stroke="var(--ink)" stroke-width="'+(lab?3:2)+'"/>'; if(lab) s+=T(x,84,v,16,'var(--ink)'); }
+    var ax=X0+(p.at-p.min)/p.step*dx;
+    s+='<path d="M'+ax+' 44 l-9 -16 h18 z" fill="var(--bad)"/>';
+    if(p.from!==undefined){ var k=Math.abs(p.at-p.from)/p.step, dir=p.at>p.from?1:-1, fx=X0+(p.from-p.min)/p.step*dx;
+      for(i=0;i<k;i++){ var a=fx+dir*i*dx, b=a+dir*dx; s+='<path class="c" d="M'+a+' 44 Q'+((a+b)/2)+' 18 '+b+' 44" fill="none" stroke="var(--candy-edge)" stroke-width="2.5"'+dl(animate,i,.3)+'/>'; } }
+    s+='<g class="ans">'+T(ax,20,p.at,18,'var(--bad)')+'</g>';
+    return svgWrap(W,94,s,1.2,'數線'); }
+  function kx4(){ var t=draw('t4x',0,3), step=pick([10,100,100,1000]), min, max, at, labels=[], i;
+    if(step===1000){ min=0; max=10000; } else if(step===100){ min=rnd(1,8)*1000; max=min+1000; } else { min=rnd(10,98)*100; max=min+100; }
+    for(i=min;i<=max;i+=step*5) labels.push(i);
+    if(t<=1){ do{ at=min+step*rnd(1,9); }while(labels.indexOf(at)>=0);
+      var P={line:1,min:min,max:max,step:step,labels:labels,at:at};
+      return {story:false, html:'<div class="qpic wide hintmode">'+numline(P,false)+'</div>'+S('箭頭指的數是')+'{B}', ans:at, hintPic:false, pic:P, cap:'一小格是 '+step, hint:'先看一小格是多少：'+labels[0]+' 到 '+labels[1]+' 分成 5 格，一格是 '+step+'。', explain:'一小格是 '+step+'，箭頭在 '+at}; }
+    var from=min+step*rnd(2,7), k=rnd(2,3), right=Math.random()<.5; if(!right&&from-step*k<min) right=true; if(right&&from+step*k>max) right=false;
+    at=right?from+step*k:from-step*k;
+    var Q={line:1,min:min,max:max,step:step,labels:labels,at:at,from:from}, Q0={line:1,min:min,max:max,step:step,labels:labels,at:from};
+    return {story:true, html:'<div class="qpic wide hintmode">'+numline(Q0,false).replace(/<g class="ans">.*?<\/g>/,'')+'</div>箭頭在 '+N(from)+'，往'+(right?'右':'左')+'跳 '+N(k)+' 小格，會跳到 {B}。', ans:at, hintPic:false, pic:Q, cap:'一小格是 '+step+'，往'+(right?'右是變大':'左是變小'), hint:'一小格是 '+step+'。往右跳是變大，往左跳是變小。', explain:from+(right?' ＋ ':' － ')+(step*k)+' ＝ '+at}; }
+  var GENS={1:kx1,2:kx2,3:kx3,4:kx4,5:q5};
+  function drawPic(p,animate){ if(p.line) return numline(p,animate); if(p.n>=10000) return boardSVG(['萬','千','百','十','一'],String(p.n),4,p.hi,animate,p.secret); return boardSVG(L4,String(p.n),3,p.hi,animate,p.secret); }
 
   document.getElementById('demoPic').innerHTML=drawPic({n:4708,hi:[0]},false);
 

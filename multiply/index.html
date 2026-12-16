@@ -251,6 +251,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -267,10 +270,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：整十、整百乘一位</strong><span>30 × 4 ＝ ( )</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：二位數乘一位</strong><span>23 × 4 ＝ ( )</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：三位數乘一位</strong><span>125 × 3 ＝ ( )</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：乘法應用題</strong><span>一盒 12 顆，5 盒共幾顆？</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：二位數乘以一位數</strong><span>23 × 4 ＝ ( )</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：三位數乘以一位數</strong><span>125 × 3 ＝ ( )、205 × 4 ＝ ( )</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：連乘的兩步驟問題</strong><span>一盒 6 片，一箱 4 盒，2 箱共幾片？</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：乘法估算</strong><span>298 × 3 大約是 ( )，錢夠不夠？</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：堆積木 <em class="tag5">動手做</em></strong><span>用積木排出 23 × 3 的答案</span></button>
       <button class="lv" data-lv="6" aria-pressed="false"><strong>第 6 關：直式乘法 <em class="tag6">一步一步</em></strong><span>進位的數也要寫</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
@@ -773,7 +776,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   };
 
 
-  var PAPER=[2, 3, 4];   // 這幾關預設打開計算紙
+  var PAPER=[1, 2, 3];   // 這幾關預設打開計算紙
   var PREFIX='mul3', MAXLEN=4;
   function parts(a){ return [Math.floor(a/100)*100, Math.floor(a/10)%10*10, a%10].filter(function(x){return x>0;}); }
   function explainMul(a,n){
@@ -814,7 +817,30 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     // 第 6 關：直式乘法（進位一格一格填）
   function q6(){ var n=draw('n6',2,9), a; do{ a=Math.random()<.6?rnd(12,98):rnd(105,399); }while(a%10===0); if(a>=100) n=rnd(2,6);
     return {html:'用直式算 '+N(a)+' × '+N(n)+'，照順序一格一格填，進位的數也要寫。', act:vMul1(a,n), hint:'從個位乘起，乘完要加上進位的數。', explain:explainMul(a,n)}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5,6:q6};
+  // ===== 康軒三上第 4 單元：4-1 二位數乘以一位數、4-2 三位數乘以一位數、4-3 連乘的兩步驟問題、4-4 乘法估算 =====
+  function kx1(){ var t=draw('k1',0,4), n=draw('n1',2,9), a;
+    if(t===0) a=rnd(1,9)*10; else do{ a=rnd(11,99); }while(a%10===0);
+    if(t===4) return mk(a,n,pick(CTX)(a,n),true);
+    return mk(a,n,N(a)+S('×')+N(n)+S('＝')+'{B}'); }
+  function kx2(){ var t=draw('k2',0,4), n=draw('n2',2,6), a;
+    if(t===0) a=rnd(1,9)*100; else if(t===1) a=rnd(1,4)*100+rnd(1,9); else do{ a=rnd(111,499); }while(a%10===0);
+    if(t===4) return mk(a,n,pick(CTX3)(a,n),true);
+    return mk(a,n,N(a)+S('×')+N(n)+S('＝')+'{B}'); }
+  var CTX3=[function(a,n){return '一張門票 '+N(a)+' 元，買 '+N(n)+' 張要付 {B} 元。';},function(a,n){return '操場一圈是 '+N(a)+' 公尺，跑 '+N(n)+' 圈共跑了 {B} 公尺。';},
+    function(a,n){return '一瓶果汁有 '+N(a)+' 毫升，'+N(n)+' 瓶共有 {B} 毫升。';},function(a,n){return '一本故事書有 '+N(a)+' 頁，'+N(n)+' 本一樣的書共有 {B} 頁。';}];
+  var CHAIN=[['一盒餅乾有 {a} 片，一箱有 {b} 盒，{c} 箱共有 {B} 片。','一箱','箱'],['一包色紙有 {a} 張，一袋有 {b} 包，買 {c} 袋共有 {B} 張。','一袋','袋'],
+             ['一盤有 {a} 個水餃，一桌放 {b} 盤，{c} 桌共有 {B} 個水餃。','一桌','桌'],['一串有 {a} 顆丸子，一盒裝 {b} 串，{c} 盒共有 {B} 顆丸子。','一盒','盒'],
+             ['一枝鉛筆 {a} 元，一盒有 {b} 枝，買 {c} 盒要付 {B} 元。','一盒','盒']];
+  function kx3(){ var a=draw('ca',2,9), b=draw('cb',2,9), c=draw('cc',2,6), m=pick(CHAIN), ab=a*b;
+    return {story:true, html:m[0].replace('{a}',N(a)).replace('{b}',N(b)).replace('{c}',N(c)), ans:ab*c, hintPic:false, pic:{a:ab,n:c},
+      cap:m[1]+'是 '+a+' × '+b+' ＝ '+ab+'，有 '+c+' '+m[2], hint:'分兩步算：先算'+m[1]+'有多少，再算 '+c+' '+m[2]+'。', explain:'先算'+m[1]+'：'+a+' × '+b+' ＝ '+ab+'；再算 '+c+' '+m[2]+'：'+ab+' × '+c+' ＝ '+(ab*c)}; }
+  function kx4(){ var t=draw('k4',0,2), u=t===1?10:100, k=t===2?rnd(1,4):rnd(2,9), d=rnd(1,u===100?15:2)*(Math.random()<.5?1:-1), a=k*u+d, n=rnd(2,u===100?6:9), un=u===100?'整百':'整十';
+    if(t<=1) return {story:true, html:'把 '+N(a)+' 看成最接近的'+un+'，'+N(a)+' × '+N(n)+' 大約是 {B}。', ans:k*u*n, hintPic:false, pic:{a:k*u,n:n}, cap:a+' 看成 '+(k*u),
+      hint:a+' 最接近哪一個'+un+'？', explain:a+' 看成 '+(k*u)+'，'+(k*u)+' × '+n+' ＝ '+(k*u*n)};
+    var money=k*100*n, ok=d<0, th=pick([['一張門票','張'],['一盒水彩','盒'],['一個便當盒','個'],['一本圖鑑','本']]);
+    return {html:th[0]+' '+N(a)+' 元，要買 '+N(n)+' '+th[1]+'，帶 '+N(money)+' 元夠不夠？（不用算出答案，估估看）', act:{type:'choice',ans:ok?'y':'n',opts:[{h:'夠',v:'y'},{h:'不夠',v:'n'}]},
+      hint:'把 '+a+' 看成 '+(k*100)+'，'+(k*100)+' × '+n+' 是多少？'+a+' 比 '+(k*100)+' 多還是少？', explain:(k*100)+' × '+n+' ＝ '+money+'。'+a+' 比 '+(k*100)+(ok?' 少，所以 '+money+' 元夠':' 多，所以 '+money+' 元不夠')}; }
+  var GENS={1:kx1,2:kx2,3:kx3,4:kx4,5:q5,6:q6};
 
   // 圖：每一份畫成「百的方塊、十的長條、一的圓點」，一份一排
   function drawPic(p,animate){

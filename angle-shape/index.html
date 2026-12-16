@@ -251,25 +251,28 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
 
   <section id="start">
     <h1 class="title">角和形狀大挑戰</h1>
-    <p class="sub">數角、找直角、看邊長！</p>
+    <p class="sub">數角、比大小、找直角、看邊長！</p>
     <div class="fact">
-      <p>角有 <span class="num">1</span> 個頂點和 <span class="num">2</span> 條邊；正方形和長方形都有 <span class="num">4</span> 個直角</p>
+      <p>角有 <span class="num">1</span> 個頂點和 <span class="num">2</span> 條邊；比直角小是<b>銳角</b>，比直角大是<b>鈍角</b></p>
       <div id="demoPic" role="img" aria-label="長方形的 4 個直角"></div>
     </div>
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：數一數有幾個角</strong><span>這個圖形有 ( ) 個角</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：找直角</strong><span>有 ( ) 個直角</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：邊和頂點</strong><span>有 ( ) 條邊</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：正方形和長方形的邊</strong><span>四條邊合起來 ( ) 公分</span></button>
-      <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：分一分 <em class="tag5">動手做</em></strong><span>有直角、沒有直角</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：認識角</strong><span>有 ( ) 個角、( ) 個頂點</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：角的大小比較</strong><span>哪一個角比較大？</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：直角、銳角和鈍角</strong><span>這個角是哪一種角？</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：正方形和長方形</strong><span>有 ( ) 個直角，四條邊合起來 ( ) 公分</span></button>
+      <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：分一分 <em class="tag5">動手做</em></strong><span>把角拖到銳角、直角、鈍角</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
 
@@ -833,9 +836,47 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     function names(z){ return chips.filter(function(c){ return c.z===z; }).map(function(c){ return c.v; }).join('、'); }
     return {html:'這些圖形有沒有直角？把圖形拖到對的框裡。', act:{type:'drag',layout:'bins',chips:chips,zones:[{label:'有直角'},{label:'沒有直角'}]},
       hint:'直角像課本的角一樣方方正正。一個角一個角檢查。', explain:'有直角：'+names(0)+'；沒有直角：'+names(1)}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 康軒三上第 5 單元：5-1 認識角、5-2 角的大小比較、5-3 直角、銳角和鈍角、5-4 正方形和長方形 =====
+  // 畫一個角：deg 張開幾度、len 邊長、rot 轉幾度；w,h 畫布大小
+  function angSVG(list,w,h,mark){ var s='';
+    list.forEach(function(a){ var r0=a.rot*Math.PI/180, r1=(a.rot+a.deg)*Math.PI/180, x=a.x, y=a.y, x1=x+a.len*Math.cos(r0), y1=y-a.len*Math.sin(r0), x2=x+a.len*Math.cos(r1), y2=y-a.len*Math.sin(r1), col=a.col||'var(--ink)';
+      if(mark){ if(a.deg===90){ var u=16, ax=Math.cos(r0)*u, ay=-Math.sin(r0)*u, bx=Math.cos(r1)*u, by=-Math.sin(r1)*u; s+='<path class="ans" d="M'+(x+ax)+' '+(y+ay)+' l'+bx+' '+by+' l'+(-ax)+' '+(-ay)+'" fill="none" stroke="var(--bad)" stroke-width="3"/>'; }
+        else { var R=a.arc||22; s+='<path d="M'+(x+R*Math.cos(r0))+' '+(y-R*Math.sin(r0))+' A'+R+' '+R+' 0 0 0 '+(x+R*Math.cos(r1))+' '+(y-R*Math.sin(r1))+'" fill="none" stroke="'+(a.col||'var(--candy-edge)')+'" stroke-width="3"/>'; } }
+      s+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x+' '+y+' L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+      if(a.label){ var d=a.len+14; s+=T(Math.max(12,Math.min(w-12,x+Math.cos(r1)*d)),Math.max(16,y-Math.sin(r1)*d+5),a.label,16,col); } });
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="角">'+s+'</svg>'; }
+  function oneAng(deg,len,label,mark){ var rot=pick([0,0,10,-12,20]); if(deg>120) rot=0; return angSVG([{x:deg>90?88:24,y:98,deg:deg,len:len,rot:rot,label:''}],180,124,mark); }
+  function kind(d){ return d<90?'銳角':d===90?'直角':'鈍角'; }
+  function qParts(){ var t=draw('tp',0,1);
+    return {story:true, html:'一個角有 {B} '+(t?'條邊':'個頂點')+'。', ans:t?2:1, hintPic:false, pic:{ang:[{x:40,y:110,deg:50,len:120,rot:0}],w:220,h:130,parts:1}, cap:'尖尖的點是頂點，兩條直直的線是邊',
+      hint:'角是由兩條直線的邊和它們碰在一起的那個點組成的。', explain:'一個角有 1 個頂點和 2 條邊'}; }
+  function kx1(){ var r=Math.random(); return r<.2?qParts():r<.6?q1():q3(); }
+  function kx2(){ var a, b, guard=0; do{ a=rnd(4,30)*5; b=rnd(4,30)*5; }while(Math.abs(a-b)<15&&guard++<50);
+    var tricky=Math.random()<.7, la=tricky?(a>b?48:86):pick([56,70,84]), lb=tricky?(a>b?86:48):pick([56,70,84]), big=Math.random()<.6, ans=(a>b)===big?'甲':'乙';
+    var over=angSVG([{x:110,y:112,deg:Math.max(a,b),len:84,rot:0,col:'var(--blue)',arc:34,label:a>b?'甲':'乙'},{x:110,y:112,deg:Math.min(a,b),len:84,rot:0,col:'var(--candy-edge)',arc:22,label:a>b?'乙':'甲'}],220,124,true);
+    return {html:'哪一個角比較'+(big?'大':'小')+'？', act:{type:'choice',big:true,ans:ans,opts:[{h:'<b>甲</b>'+oneAng(a,la),v:'甲'},{h:'<b>乙</b>'+oneAng(b,lb),v:'乙'}],pics:'<div class="cpic">'+over+'</div>'},
+      hint:'角的大小是看兩條邊「張開」多少，和邊畫得長或短沒有關係。', explain:'把頂點和一條邊疊在一起比，'+(a>b?'甲':'乙')+'張開得比較大，所以'+(a>b?'甲':'乙')+'比較大'}; }
+  function kx3(){ var t=draw('t3x',0,3);
+    if(t===3) return q2();
+    var want=['銳角','直角','鈍角'][t], d=t===0?rnd(4,15)*5:t===1?90:rnd(21,31)*5;
+    return {html:'這個角是哪一種角？', act:{type:'choice',ans:want,opts:[{h:'銳角',v:'銳角'},{h:'直角',v:'直角'},{h:'鈍角',v:'鈍角'}],lead:oneAng(d,pick([60,78,86]),'',false)},
+      hint:'拿三角板的直角比比看：比直角小是銳角，比直角大是鈍角。', explain:'這個角'+(d===90?'和直角一樣大，是直角':d<90?'比直角小，是銳角':'比直角大，是鈍角')}; }
+  function qSq(){ var t=draw('tsq',0,3), sq=Math.random()<.5, nm=sq?'正方形':'長方形', a=rnd(4,15), b=rnd(2,a-1);
+    if(t===0) return {story:true, html:nm+'有 {B} 個直角。', ans:4, hintPic:false, pic:{sh:SHAPES[nm](),mark:'right'}, cap:'4 個角都是直角', hint:'用三角板的直角比比看每一個角。', explain:nm+'的 4 個角都是直角'};
+    if(t===1) return {story:true, html:'長方形的一條長邊是 '+N(a)+' 公分，另一條長邊是 {B} 公分。', ans:a, hintPic:false, pic:{rect:[a,b]}, cap:'長方形對邊一樣長', hint:'長方形上下兩條邊一樣長，左右兩條邊也一樣長。', explain:'長方形的兩條長邊一樣長，都是 '+a+' 公分'};
+    if(t===2) return {html:'哪一種圖形的 4 條邊都一樣長？', act:{type:'choice',ans:'s',opts:shuf([{h:'正方形',v:'s'},{h:'長方形',v:'r'}])}, hint:'摺摺看、量量看 4 條邊。', explain:'正方形的 4 條邊一樣長；長方形只有對邊一樣長'};
+    return q4(); }
+  function kx4(){ return Math.random()<.45?qSq():q4(); }
+  function q5ang(){ var chips=[], used={}, guard=0;
+    while(chips.length<5&&guard++<200){ var k=chips.length<3?chips.length:rnd(0,2), d=k===0?rnd(4,15)*5:k===1?90:rnd(21,31)*5; if(used[d]&&d!==90) continue; if(d===90&&used[90]>1) continue; used[d]=(used[d]||0)+1;
+      chips.push({h:oneAng(d,pick([56,72,86])).replace('width="180" height="124"','width="92" height="74"'), v:d+'-'+chips.length, z:k, t:d}); }
+    return {html:'把每一個角拖到對的框裡。', act:{type:'drag',layout:'bins',chips:shuf(chips),zones:[{label:'銳角'},{label:'直角'},{label:'鈍角'}]},
+      hint:'比直角小是銳角，比直角大是鈍角。可以拿紙的角（直角）比比看。', explain:'比直角小的是銳角，和直角一樣大的是直角，比直角大的是鈍角'}; }
+  function kx5(){ return Math.random()<.6?q5ang():q5(); }
+  var GENS={1:kx1,2:kx2,3:kx3,4:kx4,5:kx5};
   function drawPic(p,animate){
     if(p.sh) return shapePic(p.sh,p.mark,animate);
+    if(p.ang){ var extra=p.parts?'<g class="ans"><circle cx="40" cy="110" r="7" fill="var(--bad)"/>'+T(34,128,'頂點',14,'var(--bad)')+T(150,126,'邊',14,'var(--blue)')+T(96,44,'邊',14,'var(--blue)')+'</g>':''; return angSVG(p.ang,p.w,p.h,true).replace('</svg>',extra+'</svg>'); }
     var a=p.rect[0],b=p.rect[1],sc=Math.min(170/a,100/b),w=a*sc,h=b*sc,x=(220-w)/2,y=22,s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--blue-soft)" stroke="var(--ink)" stroke-width="3"/>';
     s+='<g class="c"'+dl(animate,0,.4)+'>'+T(x+w/2,y-6,a+' 公分',14,'var(--candy-edge)')+T(x+w/2,y+h+18,a+' 公分',14,'var(--candy-edge)')+'</g>';
     s+='<g class="c"'+dl(animate,1,.4)+'>'+T(x-6,y+h/2+5,b+'',14,'var(--blue)','end')+T(x+w+6,y+h/2+5,b+'',14,'var(--blue)','start')+'</g>';

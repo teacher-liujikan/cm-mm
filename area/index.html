@@ -251,6 +251,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -265,10 +268,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：數一數</strong><span>塗色的部分是 ( ) 平方公分</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：長方形</strong><span>一排幾格、有幾排</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：比一比</strong><span>甲比乙大 ( ) 平方公分</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：拼一拼</strong><span>3 張拼起來是 ( ) 平方公分</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：認識平方公分</strong><span>塗色的部分是 ( ) 平方公分</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：排成長方形</strong><span>一排幾格、有幾排</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：切割拼湊算面積</strong><span>2 個半格拼成 1 格</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：比一比、估估看</strong><span>甲比乙大 ( ) 平方公分</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：拼貼、塗方格 <em class="tag5">動手做</em></strong><span>把紙片拼滿長方形</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
@@ -786,6 +789,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       s+='<rect class="c" x="'+(6+c[0]*C+1)+'" y="'+(6+c[1]*C+1)+'" width="'+(C-2)+'" height="'+(C-2)+'" fill="'+sh.color+'"'+dl(animate&&number,k,Math.min(.12,2/Math.max(1,sh.cells.length)))+'/>';
       if(number) s+='<g class="c"'+dl(animate,k,Math.min(.12,2/Math.max(1,sh.cells.length)))+'>'+T(6+c[0]*C+C/2,6+c[1]*C+C/2+5,(j+1)+'',12,'#fff')+'</g>';
       k++; });
+      (sh.tris||[]).forEach(function(t,j){ var x=6+t[0]*C, y=6+t[1]*C, P=[[x,y],[x+C,y],[x+C,y+C],[x,y+C]], pts=[P[t[2]],P[(t[2]+1)%4],P[(t[2]+3)%4]], cx=(pts[0][0]*2+pts[1][0]+pts[2][0])/4, cy=(pts[0][1]*2+pts[1][1]+pts[2][1])/4;
+        s+='<polygon class="c" points="'+pts.map(function(q){ return q.join(','); }).join(' ')+'" fill="'+(number?'var(--candy)':sh.color)+'"'+dl(animate&&number,k,.1)+'/>';
+        if(number) s+='<g class="c"'+dl(animate,k,.1)+'>'+T(cx,cy+4,'半',10,'#fff')+'</g>'; });
       if(sh.label){ var mx=0,my=0; sh.cells.forEach(function(c){mx+=c[0];my+=c[1];}); mx/=sh.cells.length; my/=sh.cells.length;
         if(!number) s+='<circle cx="'+(6+mx*C+C/2)+'" cy="'+(6+my*C+C/2)+'" r="13" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>'+T(6+mx*C+C/2,6+my*C+C/2+5,sh.label,14,'var(--ink)'); }
     });
@@ -836,7 +842,25 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     var t=rnd(5,14);
     return {html:'在方格紙上塗出 '+N(t)+' 平方公分的圖形（一格是 1 平方公分）。', act:{type:'paint',rows:5,cols:6,target:t,cell:44},
       hint:'一格是 1 平方公分，要塗滿 '+t+' 格。數數看你塗了幾格？', explain:'塗 '+t+' 格就是 '+t+' 平方公分，形狀不一樣也可以'}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 康軒三上第 6 單元：6-1 認識平方公分、6-2 切割拼湊算面積、6-3 估估看面積有多大 =====
+  function q2x(){ if(Math.random()<.6) return q2(); var c=rnd(2,8), r=rnd(2,5), sh=[{cells:rectCells(c,r,0,0),color:BLUE}];
+    return {story:true, html:'用 1 平方公分的小方瓦排成一個 '+N(c*r)+' 平方公分的長方形，一排排 '+N(c)+' 個，要排 {B} 排。', ans:r, hintPic:false, pic:{W:c,H:r,sh:sh}, cap:'一排 '+c+' 格，排了 '+r+' 排', hint:'一排 '+c+' 個，幾排才會是 '+(c*r)+' 個？', explain:c+' × '+r+' ＝ '+(c*r)+'，要排 '+r+' 排'}; }
+  // 6-2 兩個半格拼成 1 格
+  function halfShape(){ var W=7, H=5, k=rnd(4,10), cells=blob(k,W,H), key={}, cand=[], tris=[], m=pick([2,2,4]);
+    cells.forEach(function(c){ key[c]=1; });
+    cells.forEach(function(c){ [[1,0,[3,0]],[-1,0,[1,2]],[0,1,[0,1]],[0,-1,[2,3]]].forEach(function(d){ var n=[c[0]+d[0],c[1]+d[1]]; if(n[0]<0||n[1]<0||n[0]>=W||n[1]>=H||key[n]) return; key[n]=2; cand.push([n[0],n[1],pick(d[2])]); }); });
+    shuf(cand).slice(0,m).forEach(function(t){ tris.push(t); });
+    if(tris.length%2) tris.pop();
+    return {cells:cells,tris:tris,color:BLUE,area:k+tris.length/2,k:k}; }
+  function kx3(){ var sh=halfShape(); if(!sh.tris.length) return kx3();
+    return {story:false, html:'<div class="qpic">'+grid(7,5,[sh],false,false)+'</div>'+S('塗色的部分是')+'{B}'+S('平方公分'), ans:sh.area, hintPic:false, pic:{W:7,H:5,sh:[sh]},
+      cap:'整格 '+sh.k+' 格，半格 '+sh.tris.length+' 個', hint:'先數整格的。三角形是半格，2 個半格可以拼成 1 格。', explain:'整格有 '+sh.k+' 格，半格有 '+sh.tris.length+' 個，拼成 '+(sh.tris.length/2)+' 格：'+sh.k+' ＋ '+(sh.tris.length/2)+' ＝ '+sh.area+' 平方公分'}; }
+  var SMALL=['大拇指的指甲','一顆鈕扣','計算機上的一個按鍵'], BIGS=['數學課本的封面','教室的黑板','一張桌子的桌面','一扇門','一張圖畫紙'];
+  function qEst(){ var bs=shuf(BIGS).slice(0,2);
+    return {html:'哪一個的面積最接近 1 平方公分？', act:{type:'choice',ans:'ok',opts:shuf([{h:pick(SMALL),v:'ok'},{h:bs[0],v:'a'},{h:bs[1],v:'b'}])},
+      hint:'1 平方公分是邊長 1 公分的正方形，大約像指甲那麼大。', explain:'1 平方公分大約和大拇指的指甲一樣大，其他的都大很多'}; }
+  function kx4(){ var r=Math.random(); return r<.2?qEst():r<.6?q3():q4(); }
+  var GENS={1:q1,2:q2x,3:kx3,4:kx4,5:q5};
   function drawPic(p,animate){ return grid(p.W,p.H,p.sh,animate,true); }
 
   document.getElementById('demoPic').innerHTML=drawPic({W:5,H:2,sh:[{cells:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[2,1]],color:'var(--blue)'}]},false);

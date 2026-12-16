@@ -251,6 +251,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -770,9 +773,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   };
 
 
-  var PAPER=[3, 4];   // 這幾關預設打開計算紙
   // 單位換算（公升毫升、公斤公克、公里公尺）共用
   var CF={"act": "road", "prefix": "km4", "big": "公里", "small": "公尺", "rate": 1000, "story": [["從家到公園是 {a} 公尺，來回一趟共走 {B} 公尺。", 600, 1800, 2, 2, "*"], ["登山步道全長 {a} 公尺，已經走了 {b} 公尺，還要走 {B} 公尺。", 3000, 8000, 800, 2500, "-"], ["先騎腳踏車 {a} 公尺，再走路 {b} 公尺，一共 {B} 公尺。", 1500, 5000, 300, 900, "+"]]};
+  var PAPER=CF.kx?[4]:[3, 4];   // 這幾關預設打開計算紙
   var PREFIX=CF.prefix, MAXLEN=5, BU=CF.big, SU=CF.small, RATE=CF.rate;
   function P(big,small){ return {big:big,small:small||0}; }
   function q1(){ var k=draw('k1',1,9), rev=Math.random()<.4;
@@ -822,9 +825,37 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return {html:'學校在 0 的地方。把紅色箭頭拖到離學校 '+(asM?N(tot)+' 公尺':N(b)+' 公里 '+N(s)+' 公尺')+'的地方。',
       act:{type:'gauge',kind:'line',min:0,max:3000,step:100,tick:100,major:1000,fmt:function(v){ return v/1000+' 公里'; },target:tot},
       hint:'1 公里 ＝ 1000 公尺，一小格是 100 公尺。', explain:tot+' 公尺是 '+(b?b+' 公里 ':'')+s+' 公尺，從 '+b+' 公里再往右 '+(s/100)+' 格'}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 康軒三上第 8 單元（CF.kx）：8-1 認識毫升、8-2 公升與毫升、8-3 容量的加減計算 =====
+  function cupOne(p){ var x=70, BW=96, top=16, bot=196, hh=bot-top, n=p.max/p.tick, s='', wy=bot-hh*p.v/p.max;
+    s+='<rect x="'+x+'" y="'+wy+'" width="'+BW+'" height="'+(bot-wy)+'" fill="var(--blue)" opacity=".5"/>';
+    s+='<path d="M'+x+' 6 V'+bot+' H'+(x+BW)+' V6" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(var k=1;k<=n;k++){ var v=k*p.tick, ty=bot-hh*v/p.max, big=v%p.major===0; s+='<line x1="'+x+'" y1="'+ty+'" x2="'+(x+(big?30:16))+'" y2="'+ty+'" stroke="var(--ink)" stroke-width="'+(big?2.4:1.3)+'"/>'; if(big) s+=T(x-8,ty+5,v,14,'var(--ink)','end'); }
+    s+=T(x+BW+8,22,'毫升',13,'var(--soft)','start');
+    s+='<g class="ans"><line x1="'+x+'" y1="'+wy+'" x2="'+(x+BW+34)+'" y2="'+wy+'" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"/>'+T(x+BW+38,wy+5,p.v,16,'var(--bad)','start')+'</g>';
+    return svgWrap(250,206,s,1.2,'量杯'); }
+  var CUPS=[{max:100,tick:10,major:50},{max:200,tick:10,major:50},{max:200,tick:20,major:100},{max:500,tick:50,major:100},{max:1000,tick:100,major:500},{max:1000,tick:50,major:100}];
+  function kx1(){ if(Math.random()<.25){ var c=pick([[100,'一瓶乳酸飲料','瓶'],[200,'一盒牛奶','盒'],[250,'一杯紅茶','杯'],[500,'一瓶礦泉水','瓶']]), n=rnd(2,1000/c[0]===2?2:Math.min(6,1000/c[0]));
+      return {story:true, html:c[1]+'是 '+N(c[0])+' 毫升，'+N(n)+' '+c[2]+'合起來是 {B} 毫升。', ans:c[0]*n, hintPic:false, pic:P(Math.floor(c[0]*n/RATE),c[0]*n%RATE), cap:n+' 個 '+c[0]+' 毫升', hint:'一'+c[2]+' '+c[0]+' 毫升，'+n+' '+c[2]+'是多少？可以一'+c[2]+'一'+c[2]+'加。', explain:c[0]+' × '+n+' ＝ '+(c[0]*n)+' 毫升'}; }
+    var cp=CUPS[draw('cup',0,CUPS.length-1)], v; do{ v=cp.tick*rnd(1,cp.max/cp.tick-1); }while(v%cp.major===0&&Math.random()<.7);
+    var p2={cup:1,max:cp.max,tick:cp.tick,major:cp.major,v:v};
+    return {story:false, html:'<div class="qpic hintmode">'+cupOne(p2)+'</div>'+S('量杯裡的水是')+'{B}'+S('毫升'), ans:v, hintPic:false, pic:p2, cap:'一小格是 '+cp.tick+' 毫升',
+      hint:'先看一小格是多少毫升：'+(cp.major===cp.tick?'每一格都是 '+cp.tick+' 毫升。':'0 到 '+cp.major+' 分成 '+(cp.major/cp.tick)+' 小格，一小格是 '+cp.tick+' 毫升。'), explain:'一小格是 '+cp.tick+' 毫升，水面在 '+v+' 毫升'}; }
+  function qFill(){ var c=pick([100,200,250,500]), k=rnd(1,2);
+    return {story:true, html:N(k)+' 公升的水，倒進 '+N(c)+' 毫升的杯子，可以倒滿 {B} 杯。', ans:k*1000/c, hintPic:false, pic:P(k,0), cap:k+' 公升 ＝ '+(k*1000)+' 毫升', hint:k+' 公升 ＝ '+(k*1000)+' 毫升，'+(k*1000)+' 裡面有幾個 '+c+'？', explain:k+' 公升 ＝ '+(k*1000)+' 毫升，'+c+' 毫升一杯，可以倒滿 '+(k*1000/c)+' 杯'}; }
+  function kx2(){ var r=Math.random(); return r<.3?q1():r<.85?q2():qFill(); }
+  var SIGN3=[{h:'＞',v:'>'},{h:'＜',v:'<'},{h:'＝',v:'='}];
+  function kx3(){ var b=rnd(1,5), s1=pick([rnd(1,9)*100,rnd(1,9)*10,rnd(1,9),rnd(11,99)*10]), A=b*1000+s1, t=draw('t3x',0,3), B;
+    if(t===0) B=A; else if(t===1) B=b*1000+(s1<100?s1*10:s1/10); else if(t===2) B=b*100+s1%100+(s1>=100?s1/100*10:0)+rnd(1,3)*1000; else B=A+pick([-1,1])*pick([10,100,200]);
+    if(B<=0||B%1!==0) B=A+100;
+    var ls=N(b)+S('公升')+N(s1)+S('毫升'), rs=N(B)+S('毫升'), flip=Math.random()<.5, sg=A>B?'>':A<B?'<':'=';
+    if(flip) sg=sg==='>'?'<':sg==='<'?'>':'=';
+    return {html:'比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:sg,opts:SIGN3,lead:(flip?rs:ls)+'<span class="cslot"></span>'+(flip?ls:rs)},
+      hint:'先把單位換成一樣再比。1 公升 ＝ 1000 毫升。', explain:b+' 公升 '+s1+' 毫升 ＝ '+A+' 毫升，'+(flip?B+(sg==='>'?' ＞ ':sg==='<'?' ＜ ':' ＝ ')+A:A+(sg==='>'?' ＞ ':sg==='<'?' ＜ ':' ＝ ')+B)}; }
+  function kx4(){ return Math.random()<.55?q3():q4(); }
+  var GENS=CF.kx?{1:kx1,2:kx2,3:kx3,4:kx4,5:q5}:{1:q1,2:q2,3:q3,4:q4,5:q5};
   // 圖：容量畫成直的量杯、重量畫成砝碼、距離畫成橫的路
   function drawPic(p,animate){
+    if(p.cup) return cupOne(p);
     if(CF.act==='cup') return cups(p,animate);
     if(CF.act==='weights') return weights(p,animate);
     return roads(p,animate); }

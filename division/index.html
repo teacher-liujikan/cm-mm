@@ -251,6 +251,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
 .chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
 .chelp:empty{display:none}
+
+.q .qpic.wide{max-width:560px}
+.cpic{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <div class="wrap">
@@ -266,12 +269,11 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：除法算式</strong><span>24 ÷ 6 ＝ ( )</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：平分（等分除）</strong><span>12 顆平分給 3 人，每人幾顆？</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：每幾個一份（包含除）</strong><span>12 顆每 3 顆一袋，有幾袋？</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：有餘數</strong><span>26 ÷ 6 ＝ ( ) … 2</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：除法算式（整除）</strong><span>24 ÷ 6 ＝ ( )、平分、每幾個一份</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：認識餘數</strong><span>26 ÷ 6 ＝ ( ) … 2，餘數要比除數小</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：直式計算 <em class="tag6">一步一步</em></strong><span>商、乘回去、減一減</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：除法應用</strong><span>至少要幾臺車？最多可以買幾個？</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：分糖果 <em class="tag5">動手做</em></strong><span>把糖果拖到盤子裡，每盤一樣多</span></button>
-      <button class="lv" data-lv="6" aria-pressed="false"><strong>第 6 關：直式除法 <em class="tag6">一步一步</em></strong><span>商、乘回去、減一減</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
 
@@ -824,7 +826,25 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function q6(){ var d=draw('d6',2,9), q=draw('q6',2,9), r=Math.random()<.6?rnd(1,d-1):0, a=d*q+r;
     return {html:'用直式算 '+N(a)+' ÷ '+N(d)+'，照順序一格一格填。', act:vDiv(a,d),
       hint:'先想 '+d+' 的乘法：'+d+' × 幾最接近 '+a+'，又不超過 '+a+'？', explain:a+' ÷ '+d+' ＝ '+q+(r?' … '+r:'')}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5,6:q6};
+  // ===== 康軒三上第 7 單元：7-1 除法算式（整除）、7-2 認識餘數、7-3 除法直式計算、7-4 除法應用 =====
+  function kx1(){ var r=Math.random(); return r<.34?q1():r<.67?q2():q3(); }
+  function qRem(){ var d=draw('dr',3,9), q=draw('qr',2,8), r=rnd(1,d-1), a=d*q+r, good=Math.random()<.45, q2=good?q:q-1, r2=good?r:r+d;
+    return {html:'這樣算對嗎？', act:{type:'choice',ans:good?'y':'n',opts:[{h:'對',v:'y'},{h:'不對',v:'n'}],lead:N(a)+S('÷')+N(d)+S('＝')+N(q2)+S('…')+N(r2)},
+      hint:'餘數一定要比除數小。餘數是 '+r2+'，除數是 '+d+'。', explain:good?'餘數 '+r+' 比除數 '+d+' 小，'+d+' × '+q+' ＋ '+r+' ＝ '+a+'，算對了':'餘數 '+r2+' 比除數 '+d+' 大，還可以再分一次：'+a+' ÷ '+d+' ＝ '+q+' … '+r}; }
+  function kx2(){ return Math.random()<.25?qRem():q4(); }
+  var APP=[ // [題目, 答案是 商/商+1/餘數, 說明]
+    ['{a} 個小朋友搭纜車，一臺纜車最多坐 {d} 人，至少要 {B} 臺才能讓全部的人都坐到。','up','臺'],
+    ['{a} 顆雞蛋，每盒裝 {d} 顆，至少要 {B} 個盒子才能全部裝完。','up','盒'],
+    ['{a} 本書，每 {d} 本捆成一捆，最多可以捆成 {B} 捆。','q','捆'],
+    ['媽媽有 {a} 元，一個麵包 {d} 元，最多可以買 {B} 個麵包。','q','個'],
+    ['一條繩子長 {a} 公分，每 {d} 公分剪一段，剪完後還剩 {B} 公分。','r','段'],
+    ['{a} 枝鉛筆平分給 {d} 人，每人分到一樣多，分完後還剩 {B} 枝。','r','人']];
+  function kx4(){ var m=APP[draw('ap',0,APP.length-1)], d=draw('d4x',2,9), q=draw('q4x',2,9), r=rnd(1,d-1), a=d*q+r, ans=m[1]==='up'?q+1:m[1]==='q'?q:r;
+    return {story:true, html:m[0].replace('{a}',N(a)).replace('{d}',N(d)), ans:ans, pic:{mode:'group',boxes:q,per:d,left:r,lab:function(i){ return '第 '+i+' '+(m[2]==='人'?'份':m[2]); }},
+      cap:a+' ÷ '+d+' ＝ '+q+' … '+r+(m[1]==='up'?'，剩下的 '+r+' 個也要再 1 '+m[2]:''),
+      hint:'先算 '+a+' ÷ '+d+'，再想一想：'+(m[1]==='up'?'剩下的也要裝（坐），要不要多 1 '+m[2]+'？':m[1]==='q'?'剩下不夠的不能算。':'題目問的是剩下多少。'),
+      explain:a+' ÷ '+d+' ＝ '+q+' … '+r+'。'+(m[1]==='up'?'剩下的 '+r+' 也要 1 '+m[2]+'，'+q+' ＋ 1 ＝ '+(q+1):m[1]==='q'?'剩下的 '+r+' 不夠，所以是 '+q:'餘數是 '+r)}; }
+  var GENS={1:kx1,2:kx2,3:q6,4:kx4,5:q5};
 
   // 糖果圖。share：盤子裡的糖果一顆一顆輪流出現；group：一組一組出現再圈起來
   // hint＝第一次提示：只把糖果排出來（平分的題目多畫空盤子），不直接分好
