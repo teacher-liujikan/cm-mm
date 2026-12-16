@@ -237,13 +237,27 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 #paperCv{display:block;width:100%;height:240px;touch-action:none;cursor:crosshair;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .paper.big #paperCv{height:440px}
 #paperBtn[aria-pressed="true"]{background:var(--board);border-color:var(--board);color:var(--paper)}
+/* ---------- 選一選 ---------- */
+.w-choice{display:flex;flex-direction:column;gap:14px;align-items:center}
+.clead{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:.35em;flex-wrap:wrap;justify-content:center}
+.clead .num{font-size:1.15em}
+.cslot{display:inline-grid;place-items:center;min-width:1.9em;height:1.7em;border:3px dashed var(--board);border-radius:10px;color:var(--board)}
+.copts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.copt{background:var(--key);border:2px solid var(--line);border-radius:14px;padding:10px 22px;font-size:1.5rem;font-weight:800;min-width:66px;box-shadow:0 4px 0 var(--key-shadow)}
+.copt.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft),0 4px 0 var(--key-shadow)}
+.copt.bad{border-color:var(--bad)}
+.copt.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.big .copt{padding:8px}
+.copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
+.chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
+.chelp:empty{display:none}
 </style>
 
 <div class="wrap">
 
   <section id="start">
     <h1 class="title">分數大挑戰</h1>
-    <p class="sub">切一切、塗一塗，一直練到又快又準！</p>
+    <p class="sub">平分、幾分之幾、比大小，一直練到又快又準！</p>
     <div class="fact">
       <p>平分成幾份是<b>分母</b>（下面），拿了幾份是<b>分子</b>（上面）</p>
       <div id="demoPic" role="img" aria-label="一條平分成 5 格，塗了 3 格，是 5 分之 3"></div>
@@ -252,11 +266,11 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：看圖寫分數</strong><span>塗色的部分是幾分之幾？</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：幾個幾分之一</strong><span>5 個 1/8 是 ( )/8</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：同分母加減</strong><span>2/7 ＋ 3/7 ＝ ( )/7</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：分數應用題</strong><span>披薩平分成 8 片，吃了 3 片</span></button>
-      <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：塗一塗、倒一倒 <em class="tag5">動手做</em></strong><span>塗出 3/5 條、倒 2/3 杯果汁</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：幾分之幾（一）</strong><span>一張餅平分成 4 片，3 片是幾張？</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：幾分之幾（二）</strong><span>一盒 10 個，3 個是幾盒？</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：分數數詞序列</strong><span>3 個 1/10 是 ( )/10</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：分數比大小</strong><span>5/8 ○ 3/8，選 ＞ ＜ ＝</span></button>
+      <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：塗一塗、倒一倒 <em class="tag5">動手做</em></strong><span>塗出 3/5 條、3/8 盒，倒 2/3 杯果汁</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
 
@@ -737,6 +751,25 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       pr+=2; cur=rem; }
     V.H=pr; V.expect=String(Math.floor(a/d)); return V; }
 
+  /* 選一選：點一個答案再按確定。opts:[{h,v}]、ans；lead＝上面的算式（裡面放 <span class="cslot">）；
+     pics＝答錯或作答完才出現的圖解；big:true 表示選項是圖 */
+  WIDGETS.choice=function(host,sp){
+    var W={touched:false,locked:false}, sel=null, root=mkEl('div','w-choice'+(sp.big?' big':'')), row=mkEl('div','copts'), help=mkEl('div','chelp');
+    if(sp.lead) root.appendChild(mkEl('div','clead',sp.lead));
+    sp.opts.forEach(function(o,i){ var b=mkEl('button','copt',o.h); b.type='button'; b.dataset.i=i; row.appendChild(b); });
+    root.appendChild(row); root.appendChild(help);
+    function render(){ [].forEach.call(row.children,function(b,i){ b.classList.toggle('sel',sel===i); b.classList.remove('bad'); });
+      var s=root.querySelector('.cslot'); if(s) s.innerHTML=sel===null?'&nbsp;':sp.opts[sel].h; }
+    function showPics(){ if(sp.pics) help.innerHTML=sp.pics; }
+    row.addEventListener('click',function(e){ var b=e.target.closest('.copt'); if(!b||W.locked) return; sel=+b.dataset.i; W.touched=true; render(); });
+    W.check=function(){ return sel!==null && sp.opts[sel].v===sp.ans; };
+    W.mark=function(){ if(sel!==null) row.children[sel].classList.add('bad'); showPics(); };
+    W.solve=function(){ sp.opts.forEach(function(o,i){ if(o.v===sp.ans) sel=i; }); render(); row.children[sel].classList.add('right'); showPics(); };
+    W.reset=function(){ if(W.locked) return; sel=null; render(); };
+    W.lock=function(){ W.locked=true; root.classList.add('locked'); showPics(); };
+    host.appendChild(root); render(); return W;
+  };
+
 
   var PREFIX='frac3', MAXLEN=2;
   // ---------- 分數圖（三、四年級共用） ----------
@@ -806,65 +839,95 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return svgWrap(8+PER*(bw+16),16+Math.ceil(B/PER)*(bh+28)-12,s,B>1?1.2:1.5,'盒子分數圖'); }
   function drawPic(p,animate){ return p.kind==='pie' ? (p.fills?pieF(p,animate):pie(p.n,p.k,animate,true)) : p.kind==='box' ? boxF(p,animate) : bars(p,animate); }
 
-  // 第 1 關：看圖寫分數
-  function q1(){ var n=draw('n1',2,10), k=rnd(1,n-1), shape=kindFor(n), top=Math.random()<.6;
-    var pic={kind:shape,n:n,fills:fills([[k,'blue'],[n-k,'']]),num:shape!=='bar'};
-    var qp=drawPic({kind:shape,n:n,fills:pic.fills},false);
-    var whole={pie:'個圓',bar:'條',box:'盒'}[shape];
-    return {story:false, html:'<div class="qpic">'+qp+'</div>'+S('塗色的部分是')+FR(top?'{B}':k, top?n:'{B}')+S(whole), ans:top?k:n, pic:pic,
-      cap:'平分成 '+n+' 份，塗了 '+k+' 份',
-      hint: top?'數數看：塗色的有幾'+(shape==='box'?'個':'份')+'？':(shape==='box'?'數數看：一盒一共有幾個？':'數數看：一共平分成幾份？'),
-      explain:(shape==='box'?'一盒有 '+n+' 個':'平分成 '+n+' 份')+'（分母 '+n+'），塗了 '+k+(shape==='box'?' 個':' 份')+'（分子 '+k+'），是 '+k+'/'+n+' '+whole}; }
-  // 第 2 關：幾個幾分之一
-  function q2(){ var n=draw('n2',3,12), k=rnd(2,n), t=draw('t2',0,2), html, ans;
-    if(t===2){ k=n; html=N(1)+S('＝')+FR('{B}',n); ans=n; }
-    else if(t===0){ html=N(k)+S('個')+FR(1,n)+S('是')+FR('{B}',n); ans=k; }
-    else { html=FR(k,n)+S('是')+'{B}'+S('個')+FR(1,n); ans=k; }
-    return {story:false, html:html, ans:ans, pic:{kind:kindFor(n),n:n,fills:fills([[k,'blue'],[n-k,'']])},
-      cap:'一份是 1/'+n+'，塗了 '+k+' 份是 '+k+'/'+n,
-      hint:'平分成 '+n+' 份，一份是 1/'+n+'。'+(t===2?'全部有幾份？':'數數看塗色的有幾份？'),
-      explain: t===2?'1 平分成 '+n+' 份，'+n+' 份合起來就是 '+n+'/'+n+' ＝ 1':k+' 個 1/'+n+' 就是 '+k+'/'+n}; }
-  // 第 3 關：同分母加減
-  function q3(){ var n=draw('n3',3,12), t=draw('t3',0,2), a,b,ans,html,pic,ex;
-    if(t===0){ a=rnd(1,n-2); b=rnd(1,n-1-a); ans=a+b;
-      html=FR(a,n)+S('＋')+FR(b,n)+S('＝')+FR('{B}',n);
-      pic={kind:kindFor(n),n:n,fills:fills([[a,'blue'],[b,'candy'],[n-a-b,'']])};
-      ex='分母一樣，分子相加：'+a+' ＋ '+b+' ＝ '+ans+'，答案是 '+ans+'/'+n; }
-    else if(t===1){ a=rnd(2,n-1); b=rnd(1,a-1); ans=a-b;
-      html=FR(a,n)+S('－')+FR(b,n)+S('＝')+FR('{B}',n);
-      pic={kind:kindFor(n),n:n,fills:fills([[a-b,'blue'],[b,'cross'],[n-a,'']])};
-      ex='分母一樣，分子相減：'+a+' － '+b+' ＝ '+ans+'，答案是 '+ans+'/'+n; }
-    else { a=rnd(1,n-1); ans=n-a; b=a;
-      html=N(1)+S('－')+FR(a,n)+S('＝')+FR('{B}',n);
-      pic={kind:kindFor(n),n:n,fills:fills([[n-a,'blue'],[a,'cross']])};
-      ex='1 ＝ '+n+'/'+n+'，'+n+' － '+a+' ＝ '+ans+'，答案是 '+ans+'/'+n; }
-    return {story:false, html:html, ans:ans, pic:pic,
-      cap:t===0?'藍色 '+a+' 份＋橘色 '+b+' 份＝'+ans+' 份':'劃掉 '+b+' 份，剩下 '+ans+' 份',
-      hint:t===2?'1 就是 '+n+'/'+n+'，劃掉 '+a+' 份，還剩幾份？':'分母一樣，只要算分子。數數看有幾份。',
-      explain:ex}; }
-  // 第 4 關：分數應用題
-  function q4(){ var n=draw('n4',3,10), t=draw('t4',0,3), a,b,ans,html,pic,cap,ex;
-    if(t===0){ a=rnd(1,n-1); ans=a;
-      html='一個披薩平分成 '+N(n)+' 片，吃了 '+N(a)+' 片，吃了 '+FR('{B}',n)+' 個披薩。';
-      pic={kind:'pie',n:n,k:a}; cap='平分成 '+n+' 片，吃了 '+a+' 片'; ex='吃了 '+n+' 片中的 '+a+' 片，是 '+a+'/'+n+' 個';
-    } else if(t===1){ a=rnd(1,n-2); b=rnd(1,n-1-a); ans=a+b;
-      html='一條緞帶平分成 '+N(n)+' 段，哥哥用了 '+FR(a,n)+' 條，妹妹用了 '+FR(b,n)+' 條，兩人共用了 '+FR('{B}',n)+' 條。';
-      pic={kind:'bar',n:n,fills:fills([[a,'blue'],[b,'candy'],[n-a-b,'']])}; cap='哥哥 '+a+' 段（藍）＋妹妹 '+b+' 段（橘）';
-      ex=a+'/'+n+' ＋ '+b+'/'+n+' ＝ '+ans+'/'+n;
-    } else if(t===2){ a=rnd(1,n-1); ans=n-a;
-      html='一瓶果汁，喝掉了 '+FR(a,n)+' 瓶，還剩下 '+FR('{B}',n)+' 瓶。';
-      pic={kind:'bar',n:n,fills:fills([[n-a,'blue'],[a,'cross']])}; cap='整瓶是 '+n+'/'+n+'，喝掉 '+a+' 份';
-      ex='1 ＝ '+n+'/'+n+'，'+n+'/'+n+' － '+a+'/'+n+' ＝ '+ans+'/'+n;
-    } else { a=rnd(1,n-2); b=rnd(1,n-1-a); ans=n-a-b;
-      html='一盒蛋糕平分成 '+N(n)+' 塊，弟弟吃了 '+N(a)+' 塊，妹妹吃了 '+N(b)+' 塊，還剩下 '+FR('{B}',n)+' 盒。';
-      pic={kind:'box',n:n,fills:fills([[ans,'blue'],[a+b,'cross']])}; cap='吃掉 '+(a+b)+' 塊，剩下 '+ans+' 塊';
-      ex=n+' － '+a+' － '+b+' ＝ '+ans+'，剩下 '+ans+'/'+n+' 盒'; }
-    return {story:true, html:html, ans:ans, pic:pic, cap:cap,
-      hint:'把整個平分成 '+n+' 份，畫出來數數看。', explain:ex}; }
-    // 第 5 關：動手做（塗紙條、倒果汁）
-  function q5(){ var n=draw('n5',3,8), k=rnd(1,n-1);
-    if(Math.random()<.5) return {html:'把紙條塗出 '+FR(k,n)+' 條。', act:{type:'paint',rows:1,cols:n,target:k,cell:Math.min(56,Math.floor(300/n))},
-      hint:'紙條平分成 '+n+' 格，一格是 1/'+n+'。'+k+'/'+n+' 要塗幾格？', explain:k+'/'+n+' 是 '+k+' 個 1/'+n+'，要塗 '+k+' 格'};
+  // 關卡照課本的順序：幾分之幾（連續量）→ 幾分之幾（一盒幾個）→ 分數數詞序列 → 比大小。三上還沒有分數加減。
+  function f2(a,b){ return fills([[a,'blue'],[b,'']]); }
+  var CN=['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  var FOOD=[['張','蔥油餅','片','pie'],['個','披薩','片','pie'],['個','蛋糕','塊','pie'],['條','吐司','片','bar'],['張','色紙','格','bar'],['條','彩帶','段','bar']];
+  var BOXES=[['果凍','個'],['甜甜圈','個'],['雞蛋','顆'],['餅乾','片'],['水蜜桃','顆'],['印章','個'],['巧克力','顆']];
+  var KIDS=[['小安','小宇'],['妹妹','哥哥'],['阿哲','小晴'],['姐姐','弟弟']];
+
+  // 「哪一條才是 k/n 條」：有平分的、沒平分的、份數不對的
+  function stripPic(parts,k){ var W=150, H=40, tot=parts.reduce(function(s,x){ return s+x; },0), x=3, s='';
+    parts.forEach(function(p,i){ var w=p/tot*W; s+='<rect x="'+x.toFixed(1)+'" y="3" width="'+w.toFixed(1)+'" height="'+H+'" fill="'+(i<k?'var(--blue)':'var(--paper)')+'" stroke="var(--ink)" stroke-width="2"/>'; x+=w; });
+    return '<svg viewBox="0 0 '+(W+6)+' '+(H+6)+'" width="'+(W+6)+'" height="'+(H+6)+'">'+s+'</svg>'; }
+  function qWhich(){ var n=rnd(3,5), k=rnd(1,n-1), eq=[], un=[], other=[], i, m=n+pick([-1,1]);
+    for(i=0;i<n;i++){ eq.push(1); un.push(i===0?2.1:i===n-1?0.45:1); }
+    for(i=0;i<m;i++) other.push(1);
+    return {html:'哪一條紙條塗色的部分是 '+FR(k,n)+' 條？', act:{type:'choice',big:true,ans:'ok',opts:shuf([{h:stripPic(eq,k),v:'ok'},{h:stripPic(shuf(un),k),v:'un'},{h:stripPic(other,Math.min(k,m-1)),v:'m'}])},
+      hint:'要先「平分」成 '+n+' 份，每一份都一樣大，再看是不是塗了 '+k+' 份。', explain:'平分成 '+n+' 份、塗了 '+k+' 份，才是 '+k+'/'+n+' 條。每一份不一樣大，就不能說是幾分之幾'}; }
+
+  // 第 1 關：幾分之幾（一）── 一張餅、一條彩帶平分成幾份
+  function q1(){ var t=draw('t1',0,5), f=pick(FOOD), kind=f[3], n=kind==='pie'?draw('n1p',2,8):draw('n1b',2,10), k=rnd(1,n-1), thing=f[0]+f[1];
+    if(t===5) return qWhich();
+    if(t<=1){ var top=t===0, pic={kind:kind,n:n,fills:f2(k,n-k),num:kind==='pie'}, whole=kind==='pie'?'個圓':'條';
+      return {story:false, html:'<div class="qpic">'+drawPic({kind:kind,n:n,fills:pic.fills},false)+'</div>'+S('塗色的部分是')+FR(top?'{B}':k,top?n:'{B}')+S(whole), ans:top?k:n, pic:pic,
+        cap:'平分成 '+n+' 份，塗了 '+k+' 份', hint:top?'數數看：塗色的有幾份？':'數數看：一共平分成幾份？', explain:'平分成 '+n+' 份（分母 '+n+'），塗了 '+k+' 份（分子 '+k+'），是 '+k+'/'+n+' '+whole}; }
+    var P={kind:kind,n:n,fills:f2(k,n-k)};
+    if(t===2){ var topB=Math.random()<.6;
+      return {story:true, html:'一'+thing+'平分成 '+N(n)+' '+f[2]+'，其中的 '+N(k)+' '+f[2]+'是 '+FR(topB?'{B}':k,topB?n:'{B}')+' '+thing+'。', ans:topB?k:n, pic:P,
+        cap:'平分成 '+n+' '+f[2]+'，其中的 '+k+' '+f[2], hint:'分母是平分成幾'+f[2]+'，分子是其中的幾'+f[2]+'。', explain:'平分成 '+n+' '+f[2]+'，其中的 '+k+' '+f[2]+'是 '+k+'/'+n+' '+thing}; }
+    if(t===3){ var askN=Math.random()<.5;
+      return {story:true, html:FR(k,n)+' '+thing+'的「'+(askN?n:k)+'」表示'+(askN?'：一'+thing+'平分成 {B} '+f[2]+'。':'：其中的 {B} '+f[2]+'。'), ans:askN?n:k, pic:P,
+        cap:'平分成 '+n+' '+f[2]+'，其中的 '+k+' '+f[2], hint:'下面的數（分母）是平分成幾份，上面的數（分子）是其中的幾份。', explain:k+'/'+n+'：分母 '+n+' 是平分成 '+n+' '+f[2]+'，分子 '+k+' 是其中的 '+k+' '+f[2]}; }
+    return {story:true, html:'一'+thing+'平分成 '+N(n)+' '+f[2]+'，'+N(n)+' '+f[2]+'全部合起來是 '+FR('{B}',n)+' '+thing+'，和 '+N(1)+' '+thing+'一樣大。', ans:n, pic:{kind:kind,n:n,fills:f2(n,0)},
+      cap:n+' '+f[2]+'全部都算，是 '+n+'/'+n, hint:'全部有幾'+f[2]+'，分子就是幾。', explain:n+' '+f[2]+'是 '+n+'/'+n+' '+thing+'，'+n+'/'+n+' 和 1 一樣大'}; }
+
+  // 第 2 關：幾分之幾（二）── 一盒裝 n 個
+  function q2(){ var t=draw('t2',0,4), b=pick(BOXES), n=draw('n2',4,12), k=rnd(1,n-1), u=b[1], intro='一盒'+b[0]+'有 '+N(n)+' '+u+'。';
+    if(t===0) return {story:true, html:intro+N(1)+' '+u+'是 '+FR(1,'{B}')+' 盒。', ans:n, pic:{kind:'box',n:n,fills:f2(1,n-1)},
+      cap:'一盒 '+n+' '+u+'，1 '+u+'是 1/'+n+' 盒', hint:'把一盒看成 1。一盒有幾'+u+'，分母就是幾。', explain:'一盒有 '+n+' '+u+'，1 '+u+'是 1/'+n+' 盒'};
+    if(t===1) return {story:true, html:intro+'吃了 '+N(k)+' '+u+'，是吃了 '+FR('{B}',n)+' 盒。', ans:k, pic:{kind:'box',n:n,fills:f2(k,n-k)},
+      cap:'一盒 '+n+' '+u+'，其中的 '+k+' '+u, hint:'1 '+u+'是 1/'+n+' 盒，'+k+' '+u+'是幾個 1/'+n+' 盒？', explain:k+' '+u+'是 '+k+' 個 1/'+n+' 盒，就是 '+k+'/'+n+' 盒'};
+    if(t===2) return {story:true, html:intro+'吃了 '+FR(k,n)+' 盒，是吃了 {B} '+u+'。', ans:k, pic:{kind:'box',n:n,fills:f2(k,n-k)},
+      cap:k+'/'+n+' 盒是 '+k+' '+u, hint:'1/'+n+' 盒是 1 '+u+'，'+k+'/'+n+' 盒是幾'+u+'？', explain:k+'/'+n+' 盒是 '+k+' 個 1/'+n+' 盒，就是 '+k+' '+u};
+    if(t===3){ var a=rnd(1,n-2), c=rnd(1,n-1-a), rest=n-a-c, askBox=Math.random()<.5, kd=pick(KIDS);
+      return {story:true, html:intro+kd[0]+'吃了 '+N(a)+' '+u+'，'+kd[1]+'吃了 '+FR(c,n)+' 盒，還剩下 '+(askBox?FR('{B}',n)+' 盒。':'{B} '+u+'。'), ans:rest, pic:{kind:'box',n:n,fills:fills([[rest,'blue'],[a+c,'cross']])},
+        cap:'吃掉 '+a+' '+u+'和 '+c+' '+u+'，剩下 '+rest+' '+u, hint:c+'/'+n+' 盒是 '+c+' '+u+'。先算兩個人一共吃了幾'+u+'。', explain:c+'/'+n+' 盒是 '+c+' '+u+'，'+n+' － '+a+' － '+c+' ＝ '+rest+'，剩下 '+rest+' '+u+'，也就是 '+rest+'/'+n+' 盒'}; }
+    var top=Math.random()<.6, pic={kind:'box',n:n,fills:f2(k,n-k)};
+    return {story:false, html:'<div class="qpic">'+drawPic(pic,false)+'</div>'+S('塗色的是')+FR(top?'{B}':k,top?n:'{B}')+S('盒'), ans:top?k:n, pic:{kind:'box',n:n,fills:pic.fills,num:true},
+      cap:'一盒有 '+n+' 個，塗了 '+k+' 個', hint:top?'數數看：塗色的有幾個？':'數數看：一盒一共有幾個？', explain:'一盒有 '+n+' 個（分母 '+n+'），塗了 '+k+' 個（分子 '+k+'），是 '+k+'/'+n+' 盒'}; }
+
+  // 第 3 關：分數數詞序列 ── 幾個幾分之一
+  function q3(){ var t=draw('t3',0,5), n=draw('n3',3,12), k=rnd(2,n-1), kind=kindFor(n), P={kind:kind,n:n,fills:f2(k,n-k)};
+    if(t===0) return {story:false, html:N(k)+S('個')+FR(1,n)+S('是')+FR('{B}',n), ans:k, pic:P, cap:'一份是 1/'+n+'，'+k+' 份是 '+k+'/'+n, hint:'一份是 1/'+n+'，數數看有幾份。', explain:k+' 個 1/'+n+' 合起來是 '+k+'/'+n};
+    if(t===1) return {story:false, html:FR(k,n)+S('是')+'{B}'+S('個')+FR(1,n), ans:k, pic:P, cap:'一份是 1/'+n+'，'+k+'/'+n+' 有 '+k+' 份', hint:'分子是幾，就是幾個 1/'+n+'。', explain:k+'/'+n+' 是 '+k+' 個 1/'+n};
+    if(t===2) return {story:false, html:N(n)+S('個')+FR(1,n)+S('合起來是')+FR('{B}',n)+S('，也就是 1'), ans:n, pic:{kind:kind,n:n,fills:f2(n,0)}, cap:n+' 份全部合起來', hint:'一共有 '+n+' 份，全部都算。', explain:n+' 個 1/'+n+' 是 '+n+'/'+n+'，和 1 一樣大'};
+    if(t===3){ var m=pick([8,10]), j=rnd(2,m-1);
+      return {story:true, html:'把 '+N(1)+' 公尺的彩帶平分成 '+N(m)+' 等分。綠色緞帶和 '+N(j)+' 個 '+FR(1,m)+' 公尺一樣長，綠色緞帶長 '+FR('{B}',m)+' 公尺。', ans:j, pic:{kind:'bar',n:m,fills:f2(j,m-j)},
+        cap:'1 公尺平分成 '+m+' 等分，綠色緞帶有 '+j+' 等分', hint:'1 等分是 1/'+m+' 公尺，'+j+' 等分是幾分之幾公尺？', explain:j+' 個 1/'+m+' 公尺是 '+j+'/'+m+' 公尺'}; }
+    if(t===4){ var a=rnd(1,n-3), pos=rnd(1,3), seq=[];
+      for(var i=0;i<4;i++) seq.push(i===pos?FR('{B}',n):FR(a+i,n));
+      return {story:false, html:S('照順序數：')+seq.join(S('、')), ans:a+pos, pic:{kind:'bar',n:n,fills:f2(a+pos,n-a-pos)}, cap:'每次多 1 個 1/'+n, hint:'分母都是 '+n+'，分子每次多 1。', explain:'每次多 1 個 1/'+n+'，'+(a+pos-1)+'/'+n+' 的下一個是 '+(a+pos)+'/'+n}; }
+    return {html:'「'+CN[n]+'分之'+CN[k]+'」寫成哪一個？', act:{type:'choice',ans:'ok',opts:shuf([{h:FR(k,n),v:'ok'},{h:FR(n,k),v:'rev'}])},
+      hint:'先說的是分母（寫在下面），「分之」後面的是分子（寫在上面）。', explain:CN[n]+'分之'+CN[k]+'：分母是 '+n+'，分子是 '+k+'，寫成 '+k+'/'+n}; }
+
+  // 第 4 關：分數的大小比較（分母一樣）── 選 ＞、＜ 或 ＝
+  var SIGN=[{h:'＞',v:'>'},{h:'＜',v:'<'},{h:'＝',v:'='}];
+  function sg(a,b){ return a>b?'>':a<b?'<':'='; }
+  function two(kind,n,a,b){ return drawPic({kind:kind,n:n,fills:f2(a,n-a)},false)+drawPic({kind:kind,n:n,fills:f2(b,n-b)},false); }
+  function q4(){ var t=draw('t4',0,3), n=draw('n4',3,12), a=rnd(1,n-1), b, kind=kindFor(n), U={bar:'條',pie:'個圓',box:'盒'}[kind];
+    do{ b=rnd(1,n-1); }while(b===a && Math.random()<.8);
+    if(t===0) return {html:'比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:sg(a,b),opts:SIGN,lead:FR(a,n)+S(U)+'<span class="cslot"></span>'+FR(b,n)+S(U),pics:two(kind,n,a,b)},
+      hint:'分母一樣，就比分子：'+a+' 個 1/'+n+' 和 '+b+' 個 1/'+n+'，哪一個多？', explain:a+'/'+n+' 是 '+a+' 個 1/'+n+'，'+b+'/'+n+' 是 '+b+' 個 1/'+n+'，所以 '+a+'/'+n+' '+{'>':'＞','<':'＜','=':'＝'}[sg(a,b)]+' '+b+'/'+n};
+    if(t===1){ var full=Math.random()<.5, x=full?n:a, left=Math.random()<.5, ans=full?'=':(left?'<':'>');
+      return {html:'和 1 比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:ans,opts:SIGN,lead:(left?FR(x,n)+S(U):N(1)+S(U))+'<span class="cslot"></span>'+(left?N(1)+S(U):FR(x,n)+S(U)),pics:left?two(kind,n,x,n):two(kind,n,n,x)},
+        hint:'1 '+U+'平分成 '+n+' 份，就是 '+n+'/'+n+' '+U+'。', explain:'1 ＝ '+n+'/'+n+'，'+(full?n+'/'+n+' 和 1 一樣大':x+'/'+n+' 比 '+n+'/'+n+' 小，所以比 1 小')}; }
+    if(t===2){ var kd=pick(KIDS), f=pick(FOOD), more=Math.random()<.6, win; if(a===b) b=a<n-1?a+1:a-1; win=(a>b)===more?kd[0]:kd[1];
+      return {html:'有 2 '+f[0]+'一樣大的'+f[1]+'。'+kd[0]+'吃了 '+FR(a,n)+' '+f[0]+'，'+kd[1]+'吃了 '+FR(b,n)+' '+f[0]+'，誰吃的比較'+(more?'多':'少')+'？',
+        act:{type:'choice',ans:win,opts:[{h:kd[0],v:kd[0]},{h:kd[1],v:kd[1]}],pics:two(f[3],n,a,b)},
+        hint:a+'/'+n+' 是 '+a+' 個 1/'+n+'，'+b+'/'+n+' 是 '+b+' 個 1/'+n+'。', explain:a+' 個 1/'+n+' 和 '+b+' 個 1/'+n+' 比，'+win+'吃的比較'+(more?'多':'少')}; }
+    var bx=pick(BOXES), left2=Math.random()<.5;
+    return {html:'一盒'+bx[0]+'有 '+N(n)+' '+bx[1]+'。比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:left2?sg(a,b):sg(b,a),opts:SIGN,
+        lead:(left2?FR(a,n)+S('盒'):N(b)+S(bx[1]))+'<span class="cslot"></span>'+(left2?N(b)+S(bx[1]):FR(a,n)+S('盒')),pics:left2?two('box',n,a,b):two('box',n,b,a)},
+      hint:a+'/'+n+' 盒是幾'+bx[1]+'？換成一樣的說法再比。', explain:a+'/'+n+' 盒是 '+a+' '+bx[1]+'，'+a+' '+bx[1]+'和 '+b+' '+bx[1]+'比'}; }
+
+  // 第 5 關：動手做（塗紙條、塗一盒、倒果汁）
+  function q5(){ var t=rnd(0,2), n, k;
+    if(t===0){ n=draw('n5',3,8); k=rnd(1,n-1); return {html:'把紙條塗出 '+FR(k,n)+' 條。', act:{type:'paint',rows:1,cols:n,target:k,cell:Math.min(56,Math.floor(300/n))},
+      hint:'紙條平分成 '+n+' 格，一格是 1/'+n+' 條。'+k+'/'+n+' 條要塗幾格？', explain:k+'/'+n+' 條是 '+k+' 個 1/'+n+' 條，要塗 '+k+' 格'}; }
+    if(t===1){ n=pick([4,6,8,10,12]); k=rnd(1,n-1); return {html:'一盒有 '+N(n)+' 格。塗出 '+FR(k,n)+' 盒。', act:{type:'paint',rows:2,cols:n/2,target:k,cell:Math.min(56,Math.floor(300/(n/2)))},
+      hint:'一盒有 '+n+' 格，1 格是 1/'+n+' 盒。'+k+'/'+n+' 盒是幾格？', explain:k+'/'+n+' 盒是 '+k+' 格'}; }
+    n=draw('n5c',2,8); k=rnd(1,n-1);
     return {html:'倒 '+FR(k,n)+' 杯果汁。', act:{type:'gauge',kind:'cup',min:0,max:n,step:1,tick:1,major:1,fmt:function(v){ return v===n?'1 杯':''; },target:k},
       hint:'杯子平分成 '+n+' 格，一格是 1/'+n+' 杯。', explain:k+'/'+n+' 杯是 '+k+' 格'}; }
   var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};

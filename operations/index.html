@@ -237,6 +237,20 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 #paperCv{display:block;width:100%;height:240px;touch-action:none;cursor:crosshair;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .paper.big #paperCv{height:440px}
 #paperBtn[aria-pressed="true"]{background:var(--board);border-color:var(--board);color:var(--paper)}
+/* ---------- 選一選 ---------- */
+.w-choice{display:flex;flex-direction:column;gap:14px;align-items:center}
+.clead{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:.35em;flex-wrap:wrap;justify-content:center}
+.clead .num{font-size:1.15em}
+.cslot{display:inline-grid;place-items:center;min-width:1.9em;height:1.7em;border:3px dashed var(--board);border-radius:10px;color:var(--board)}
+.copts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.copt{background:var(--key);border:2px solid var(--line);border-radius:14px;padding:10px 22px;font-size:1.5rem;font-weight:800;min-width:66px;box-shadow:0 4px 0 var(--key-shadow)}
+.copt.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft),0 4px 0 var(--key-shadow)}
+.copt.bad{border-color:var(--bad)}
+.copt.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.big .copt{padding:8px}
+.copt svg{display:block;pointer-events:none;max-width:100%;height:auto}
+.chelp{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:center}
+.chelp:empty{display:none}
 </style>
 
 <div class="wrap">
@@ -735,6 +749,25 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       if(!last) vPut(V,pr+1,col+1,as[i+1],{show:V.steps.length});
       pr+=2; cur=rem; }
     V.H=pr; V.expect=String(Math.floor(a/d)); return V; }
+
+  /* 選一選：點一個答案再按確定。opts:[{h,v}]、ans；lead＝上面的算式（裡面放 <span class="cslot">）；
+     pics＝答錯或作答完才出現的圖解；big:true 表示選項是圖 */
+  WIDGETS.choice=function(host,sp){
+    var W={touched:false,locked:false}, sel=null, root=mkEl('div','w-choice'+(sp.big?' big':'')), row=mkEl('div','copts'), help=mkEl('div','chelp');
+    if(sp.lead) root.appendChild(mkEl('div','clead',sp.lead));
+    sp.opts.forEach(function(o,i){ var b=mkEl('button','copt',o.h); b.type='button'; b.dataset.i=i; row.appendChild(b); });
+    root.appendChild(row); root.appendChild(help);
+    function render(){ [].forEach.call(row.children,function(b,i){ b.classList.toggle('sel',sel===i); b.classList.remove('bad'); });
+      var s=root.querySelector('.cslot'); if(s) s.innerHTML=sel===null?'&nbsp;':sp.opts[sel].h; }
+    function showPics(){ if(sp.pics) help.innerHTML=sp.pics; }
+    row.addEventListener('click',function(e){ var b=e.target.closest('.copt'); if(!b||W.locked) return; sel=+b.dataset.i; W.touched=true; render(); });
+    W.check=function(){ return sel!==null && sp.opts[sel].v===sp.ans; };
+    W.mark=function(){ if(sel!==null) row.children[sel].classList.add('bad'); showPics(); };
+    W.solve=function(){ sp.opts.forEach(function(o,i){ if(o.v===sp.ans) sel=i; }); render(); row.children[sel].classList.add('right'); showPics(); };
+    W.reset=function(){ if(W.locked) return; sel=null; render(); };
+    W.lock=function(){ W.locked=true; root.classList.add('locked'); showPics(); };
+    host.appendChild(root); render(); return W;
+  };
 
 
   var PAPER=[1, 2, 3, 4];   // 這幾關預設打開計算紙
