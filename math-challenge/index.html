@@ -98,7 +98,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   <h1 class="title">數學一直練就對了</h1>
   <p class="sub">選課本版本和段考範圍，馬上找到要練的遊戲</p>
 
-  <p class="how">每個大挑戰有 <b>5 關</b>：前 4 關算一算，第 5 關<b>動手做</b>（拖移、倒水、拼貼、塗格子、量角器）。練習模式有<b>熟練度</b>：到 80 是熟練，到 100 是精熟；答錯的題目過幾題會再出現一次。</p>
+  <p class="how">每個大挑戰有 <b>5 關</b>：前 4 關算一算，第 5 關<b>動手做</b>（拖移、倒水、拼貼、塗格子、量角器）。加減乘除另外有<b>直式</b>關卡，照順序一格一格填，進位、退位也要寫。練習模式有<b>熟練度</b>：到 80 是熟練，到 100 是精熟；答錯的題目過幾題會再出現一次。要筆算的題目旁邊有<b>計算紙</b>，可以開關。</p>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tabFind" aria-selected="true" aria-controls="find">依課本和段考找</button>
@@ -153,12 +153,12 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   var BASE='https://teacher-liujikan.github.io/cm-mm/';
   var GAMES={
     num10000:  {t:'10000 以內的數大挑戰', g:'三上', d:'位值、合起來、多 1、10、100、1000', path:'num10000/', k:'num3'},
-    addsub:    {t:'四位數加減大挑戰', g:'三上', d:'進位、退位的直式加減和應用題', path:'addsub/', k:'as3'},
+    addsub:    {t:'四位數加減大挑戰', g:'三上', d:'進位、退位的直式加減和應用題', path:'addsub/', k:'as3', n:6},
     cmmm:      {t:'公分毫米大挑戰', g:'三上', d:'公分和毫米互換、幾公分幾毫米', path:''},
-    multiply:  {t:'乘法大挑戰',     g:'三上', d:'二、三位數乘一位數和應用題', path:'multiply/', k:'mul3'},
+    multiply:  {t:'乘法大挑戰',     g:'三上', d:'二、三位數乘一位數和應用題', path:'multiply/', k:'mul3', n:6},
     shape:     {t:'角和形狀大挑戰', g:'三上', d:'數角、找直角、邊和頂點', path:'angle-shape/', k:'shape3'},
     area:      {t:'面積大挑戰',     g:'三上', d:'數方格、平方公分、比一比', path:'area/', k:'area3'},
-    division:  {t:'除法大挑戰',     g:'三上', d:'平分、每幾個一份、有餘數', path:'division/', k:'div'},
+    division:  {t:'除法大挑戰',     g:'三上', d:'平分、每幾個一份、有餘數', path:'division/', k:'div', n:6},
     liter:     {t:'公升毫升大挑戰', g:'三上', d:'公升和毫升互換、容量加減', path:'liter/', k:'liter3'},
     weight:    {t:'公斤公克大挑戰', g:'三上', d:'公斤和公克互換、重量加減', path:'kg-g/', k:'kg3'},
     fraction3: {t:'分數大挑戰',     g:'三上', d:'看圖寫分數、幾個幾分之一、同分母加減', path:'fraction3/', k:'frac3'},
@@ -166,9 +166,9 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     pattern:   {t:'找規律大挑戰',   g:'三上', d:'數列規律、圖形規律、生活規律', path:'pattern/', k:'pat3'},
     time:      {t:'時間大挑戰',     g:'三下', d:'時、分、秒互換和時間加減', path:'time/', k:'time3'},
     bignum:    {t:'大數大挑戰',     g:'四上', d:'幾萬、位值、一億以內的數', path:'bignum/', k:'big4'},
-    mul4:      {t:'多位數乘法大挑戰', g:'四上', d:'二、三位數乘二位數，末尾有 0', path:'multiply4/', k:'mul4'},
+    mul4:      {t:'多位數乘法大挑戰', g:'四上', d:'二、三位數乘二位數，末尾有 0', path:'multiply4/', k:'mul4', n:6},
     angle:     {t:'角度大挑戰',     g:'四上', d:'直角平角周角、看量角器', path:'angle/', k:'ang4'},
-    div4:      {t:'多位數除法大挑戰', g:'四上', d:'除以二位數、估商、有餘數', path:'division4/', k:'div4'},
+    div4:      {t:'多位數除法大挑戰', g:'四上', d:'除以二位數、估商、有餘數', path:'division4/', k:'div4', n:6},
     km:        {t:'公里大挑戰',     g:'四上', d:'公里和公尺互換、距離加減', path:'km/', k:'km4'},
     tri:       {t:'三角形大挑戰',   g:'四上', d:'正三角形、等腰三角形、三角形種類', path:'triangle/', k:'tri4'},
     decimal:   {t:'小數大挑戰',     g:'四上', d:'0.1 和 0.01、位值、公尺和公分', path:'decimal/', k:'dec4'},
@@ -208,10 +208,10 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     st.picked=[]; for(var i=0;i<n;i++) st.picked.push(i>=a&&i<b);
   }
   // 這台裝置上的練習進度：每個遊戲 5 關，熟練度 80 以上算熟練、100 是精熟
-  function prog(g){ if(!g.k) return ''; var dots='', n=0, any=false;
-    for(var lv=1;lv<=5;lv++){ var m=0; try{ m=+(localStorage.getItem('mc:'+g.k+':m'+lv)||0)||0; }catch(e){}
+  function prog(g){ if(!g.k) return ''; var dots='', n=0, any=false, N=g.n||5;
+    for(var lv=1;lv<=N;lv++){ var m=0; try{ m=+(localStorage.getItem('mc:'+g.k+':m'+lv)||0)||0; }catch(e){}
       if(m>=80) n++; if(m>0) any=true; dots+='<i class="'+(m>=100?'d2':m>=80?'d1':m>0?'d0':'')+'"></i>'; }
-    return '<span class="prog">'+dots+'<em>'+(any?'熟練 '+n+'／5 關':'5 關，還沒練')+'</em></span>'; }
+    return '<span class="prog">'+dots+'<em>'+(any?'熟練 '+n+'／'+N+' 關':N+' 關，還沒練')+'</em></span>'; }
   function card(id,unitLabel){
     var g=GAMES[id];
     return '<a class="card" href="'+BASE+g.path+'" target="_blank" rel="noopener">'+
