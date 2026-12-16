@@ -275,6 +275,8 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .sheetrow .k{margin-left:auto;padding:10px 18px}
 #sheet{color-scheme:light;--paper:#fff;--ink:#1F2E28;--soft:#5B6D65;--board:#2F5D50;--ok:#2E8B57;--bad:#D2493F;--line:#B8C4BD;--candy:#F08A4B;--candy-edge:#B85A22;--plate:#F3EBD6;--left:#2E9B5F;--blue:#3C7DD9;--blue-soft:#D6E6FA;--key:#fff;--key-shadow:#B9C9C0;color:var(--ink);background:#8a958f;padding:12px 0 30px;min-height:100vh}
 .shbar{max-width:210mm;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 10px;color:#fff}
+.shbar{position:sticky;top:0;z-index:5;background:#8a958f;padding-top:8px;padding-bottom:8px}
+.shbar .k{color:#1F2E28;background:#fff;padding:10px 16px;font-weight:800}
 .shbar .go{width:auto;margin:0;padding:10px 20px;font-size:1.05rem}
 .shbar span{font-size:.9rem;flex-basis:100%}
 .sh-pg{width:210mm;height:297mm;box-sizing:border-box;padding:11mm 12mm 9mm;margin:0 auto 12px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.3)}
@@ -349,6 +351,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
         <label><input type="checkbox" id="shAns" checked> 最後附解答頁</label>
         <button class="k small" id="shBtn">做練習單</button>
       </div>
+      <span id="fb0" style="color:var(--bad);font-weight:700"></span>
     </div>
   </section>
 
@@ -920,10 +923,66 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return {html:'比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:sg,opts:SIGN3,lead:(flip?rs:ls)+'<span class="cslot"></span>'+(flip?ls:rs)},
       hint:'先把單位換成一樣再比。1 公升 ＝ 1000 毫升。', explain:b+' 公升 '+s1+' 毫升 ＝ '+A+' 毫升，'+(flip?B+(sg==='>'?' ＞ ':sg==='<'?' ＜ ':' ＝ ')+A:A+(sg==='>'?' ＞ ':sg==='<'?' ＜ ':' ＝ ')+B)}; }
   function kx4(){ return Math.random()<.55?q3():q4(); }
-  var GENS=CF.kx?{1:kx1,2:kx2,3:kx3,4:kx4,5:q5}:{1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 康軒三上第 3 單元（CF.kx==='mm'）：3-1 認識毫米、3-2 長度的計算 =====
+  // 尺：p.v 物品長幾毫米，p.from 從尺上幾毫米的地方開始量
+  function ruler(p,animate){ var from=p.from||0, end=from+p.v, cm=Math.max(8,Math.ceil(end/10)+1), X0=26, W=560, px=(W-52)/(cm*10), s='', i;
+    s+='<rect x="'+(X0-12)+'" y="44" width="'+(W-28)+'" height="54" rx="6" fill="var(--plate)" stroke="var(--ink)" stroke-width="2"/>';
+    for(i=0;i<=cm*10;i++){ var x=X0+i*px, big=i%10===0, mid=i%5===0; s+='<line x1="'+x.toFixed(1)+'" y1="44" x2="'+x.toFixed(1)+'" y2="'+(big?66:mid?59:53)+'" stroke="var(--ink)" stroke-width="'+(big?2:1)+'"/>'; if(big) s+=T(x,86,i/10,cm>12?13:16,'var(--ink)'); }
+    s+=T(W-20,60,'公分',11,'var(--soft)','end');
+    var a=X0+from*px, b=X0+end*px;
+    s+='<rect class="c" x="'+a.toFixed(1)+'" y="14" width="'+(b-a).toFixed(1)+'" height="16" rx="3" fill="var(--blue)"'+dl(animate,0,.2)+'/>';
+    s+='<line x1="'+a.toFixed(1)+'" y1="10" x2="'+a.toFixed(1)+'" y2="44" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="'+b.toFixed(1)+'" y1="10" x2="'+b.toFixed(1)+'" y2="44" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s+='<g class="ans">'+T((a+b)/2,9,Math.floor(p.v/10)+' 公分 '+(p.v%10)+' 毫米',13,'var(--bad)')+'</g>';
+    return svgWrap(W,104,s,1.3,'尺'); }
+  function R(v,from){ return {ruler:1,v:v,from:from||0}; }
+  function cmmm(v){ return Math.floor(v/10)+' 公分'+(v%10?' '+(v%10)+' 毫米':''); }
+  function CM(v){ return N(Math.floor(v/10))+S('公分')+(v%10?N(v%10)+S('毫米'):''); }
+  function m1(){ var t=draw('m1',0,4), b=rnd(1,12), s=rnd(1,9), tot=b*10+s, k=rnd(1,15);
+    if(t===0) return {story:false, html:N(k)+S('公分')+S('＝')+'{B}'+S('毫米'), ans:k*10, hintPic:false, pic:R(k*10), cap:'1 公分 ＝ 10 毫米', hint:'1 公分 ＝ 10 毫米。'+k+' 公分是 '+k+' 個 10。',
+      hints:['尺上 1 公分裡面有 10 小格，1 小格是 1 毫米，所以 1 公分 ＝ 10 毫米。',k+' 公分是 '+k+' 個 10 毫米，是多少毫米？'], explain:k+' 公分是 '+k+' 個 10 毫米，'+k+' × 10 ＝ '+(k*10)+' 毫米'};
+    if(t===1) return {story:false, html:N(k*10)+S('毫米')+S('＝')+'{B}'+S('公分'), ans:k, hintPic:false, pic:R(k*10), cap:'10 毫米 ＝ 1 公分', hint:'10 毫米 ＝ 1 公分。'+(k*10)+' 裡面有幾個 10？',
+      hints:['10 毫米 ＝ 1 公分。',(k*10)+' 毫米裡面有幾個 10 毫米？有幾個就是幾公分。'], explain:(k*10)+' 毫米裡有 '+k+' 個 10 毫米，是 '+k+' 公分'};
+    var html, ans;
+    if(t===2){ html=CM(tot)+S('＝')+'{B}'+S('毫米'); ans=tot; }
+    else if(t===3){ html=N(tot)+S('毫米')+S('＝')+'{B}'+S('公分')+N(s)+S('毫米'); ans=b; }
+    else { html=N(tot)+S('毫米')+S('＝')+N(b)+S('公分')+'{B}'+S('毫米'); ans=s; }
+    return {story:false, html:html, ans:ans, hintPic:false, pic:R(tot), cap:b+' 公分（'+(b*10)+' 毫米）再加 '+s+' 毫米', hint:'1 公分 ＝ 10 毫米。'+b+' 公分是 '+(b*10)+' 毫米。',
+      hints:['1 公分 ＝ 10 毫米。',t===2?b+' 公分是 '+(b*10)+' 毫米，再加上 '+s+' 毫米。':tot+' 毫米可以分成 '+(b*10)+' 毫米和 '+s+' 毫米。'+(b*10)+' 毫米是幾公分？'], explain:b+' 公分 ＝ '+(b*10)+' 毫米，'+(b*10)+' ＋ '+s+' ＝ '+tot+'，所以 '+cmmm(tot)+' ＝ '+tot+' 毫米'}; }
+  function m2(){ var t=draw('m2',0,3), from=t===3?rnd(1,3)*10:0, v; do{ v=rnd(12,68); }while(v%10===0);
+    var p=R(v,from), pic='<div class="qpic wide hintmode">'+ruler(p,false)+'</div>', b=Math.floor(v/10), s=v%10, html, ans;
+    if(t===1){ html=pic+S('藍色紙條長')+'{B}'+S('毫米'); ans=v; }
+    else if(t===2){ html=pic+S('藍色紙條長')+'{B}'+S('公分')+N(s)+S('毫米'); ans=b; }
+    else { html=pic+S('藍色紙條長')+N(b)+S('公分')+'{B}'+S('毫米'); ans=s; }
+    return {story:false, html:html, ans:ans, hintPic:false, pic:p, cap:'紙條長 '+cmmm(v), hint:from?'紙條不是從 0 開始。從 '+(from/10)+' 開始數，數到紙條的另一頭。':'長的刻度是 1 公分，1 小格是 1 毫米。先數有幾公分，再數多幾小格。',
+      hints:[from?'注意：紙條的左邊不是對齊 0，是對齊 '+(from/10)+'。要從 '+(from/10)+' 開始數。':'紙條的左邊對齊 0。有數字的長刻度，每一大格是 1 公分。','先數整的大格：有幾公分？再數後面多出來的小格，1 小格是 1 毫米。',t===1?'幾公分幾毫米要換成毫米：1 公分 ＝ 10 毫米。':'再檢查一次：大格數的是公分，小格數的是毫米。'],
+      explain:(from?'從 '+(from/10)+' 量到 '+((from+v)/10>>0)+' 再多 '+((from+v)%10)+' 小格，':'')+'紙條長 '+cmmm(v)+'，也就是 '+v+' 毫米'}; }
+  var SIGN3m=[{h:'＞',v:'>'},{h:'＜',v:'<'},{h:'＝',v:'='}];
+  function m3(){ var b=rnd(1,9), s=rnd(1,9), A=b*10+s, t=draw('m3',0,3), B=t===0?A:t===1?(s*10+b===A?A+1:s*10+b):t===2?b+s:A+pick([-2,-1,1,2,10,-10]);
+    if(B<=0) B=A+3;
+    var flip=Math.random()<.5, sg=A>B?'>':A<B?'<':'=', sym={'>':'＞','<':'＜','=':'＝'}, ls=CM(A), rs=N(B)+S('毫米');
+    if(flip) sg=sg==='>'?'<':sg==='<'?'>':'=';
+    return {html:'比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:sg,opts:SIGN3m,lead:(flip?rs:ls)+'<span class="cslot"></span>'+(flip?ls:rs)},
+      hint:'先把單位換成一樣再比。1 公分 ＝ 10 毫米。', hints:['單位不一樣不能直接比。先都換成毫米：1 公分 ＝ 10 毫米。',b+' 公分是 '+(b*10)+' 毫米，所以 '+cmmm(A)+' 是 '+(b*10)+' ＋ '+s+' 毫米。算出來再和 '+B+' 毫米比。'],
+      explain:cmmm(A)+' ＝ '+A+' 毫米，'+(flip?B+' '+sym[sg]+' '+A:A+' '+sym[sg]+' '+B)}; }
+  var MST=[['一枝鉛筆長 {A}，用掉了 {B}，還剩下','-'],['紅色緞帶長 {A}，藍色緞帶長 {B}，接起來一共長','+'],['綠色蠟筆長 {A}，黃色蠟筆長 {B}，綠色的比黃色的長','-'],['一張卡片長 {A}，另一張長 {B}，排成一排一共長','+']];
+  function m4(){ var t=draw('m4',0,4), story=t>=3, m=story?pick(MST):null, add=story?m[1]==='+':t!==1, A, B, R2;
+    if(add){ A=rnd(1,7)*10+rnd(1,9); B=rnd(1,6)*10+rnd(1,9); if(Math.random()<.6&&A%10+B%10<10) B+=10-(A%10+B%10)+rnd(0,2); if(B%10===0) B+=3; if((A+B)%10===0) B+=1; if(B%10===0) B+=2; R2=A+B; }
+    else { do{ A=rnd(3,12)*10+rnd(0,9); B=rnd(1,Math.floor(A/10)-1)*10+rnd(1,9); }while(A-B<10||(A-B)%10===0||(A%10>=B%10&&Math.random()<.6)); R2=A-B; }
+    var askBig=Math.random()<.3, right=askBig?'{B}'+S('公分')+N(R2%10)+S('毫米'):N(Math.floor(R2/10))+S('公分')+'{B}'+S('毫米'), a1=Math.floor(A/10),a2=A%10,b1=Math.floor(B/10),b2=B%10, ex, h2;
+    if(add){ var c=a2+b2>=10; ex='毫米：'+a2+' ＋ '+b2+' ＝ '+(a2+b2)+(c?'，滿 10 毫米進 1 公分':'')+'；公分：'+a1+' ＋ '+b1+(c?' ＋ 1':'')+' ＝ '+Math.floor(R2/10); h2=c?'毫米加起來是 '+(a2+b2)+' 毫米，滿 10 毫米要換成 1 公分，進到公分那邊。':'毫米加起來沒有滿 10，不用進位。再加公分。'; }
+    else { var br=a2<b2; ex=br?'毫米不夠減，借 1 公分＝10 毫米：'+(a2+10)+' － '+b2+' ＝ '+(a2+10-b2)+'；公分：'+(a1-1)+' － '+b1+' ＝ '+(a1-1-b1):'毫米：'+a2+' － '+b2+' ＝ '+(a2-b2)+'；公分：'+a1+' － '+b1+' ＝ '+(a1-b1); h2=br?a2+' 毫米不夠減 '+b2+' 毫米。跟公分借 1 公分，換成 10 毫米，變成 '+(a2+10)+' 毫米再減。公分要少 1。':'毫米夠減，直接減。再減公分。'; }
+    var html=story?m[0].replace('{A}',CM(A)).replace('{B}',CM(B))+' '+right+'。':CM(A)+S(add?'＋':'－')+CM(B)+S('＝')+right;
+    return {story:story, html:html, ans:askBig?Math.floor(R2/10):R2%10, hintPic:false, pic:R(R2), cap:'答案是 '+cmmm(R2), hint:add?'毫米和毫米加、公分和公分加。毫米滿 10 要進 1 公分。':'毫米和毫米減、公分和公分減。'+(a2<b2?'毫米不夠減，跟公分借 1 公分（10 毫米）。':''),
+      hints:[(story?'這一題要用'+(add?'加':'減')+'法：'+cmmm(A)+(add?' ＋ ':' － ')+cmmm(B)+'。':'')+'公分和公分算，毫米和毫米算。先算毫米：'+a2+(add?' ＋ ':' － ')+b2+'。',h2,'最後看題目的空格：問的是'+(askBig?'公分':'毫米')+'。'], explain:ex+'，答案是 '+cmmm(R2)}; }
+  function m5(){ var v; do{ v=rnd(8,58); }while(v%10===0); var asM=Math.random()<.4;
+    return {html:'把紅色箭頭拖到 '+(asM?N(v)+' 毫米':N(Math.floor(v/10))+' 公分 '+N(v%10)+' 毫米')+'的地方。', act:{type:'gauge',kind:'line',min:0,max:60,step:1,tick:1,major:10,fmt:function(x){ return x/10; },target:v},
+      hint:'有數字的是公分，1 小格是 1 毫米。', hints:['尺上的數字是公分。兩個數字中間有 10 小格，1 小格是 1 毫米。',(asM?v+' 毫米是 '+cmmm(v)+'。':'')+'先找到 '+Math.floor(v/10)+' 公分，再往右數 '+(v%10)+' 小格。'], explain:cmmm(v)+'：從 '+Math.floor(v/10)+' 再往右 '+(v%10)+' 小格'}; }
+  var GENS=CF.kx==='mm'?{1:m1,2:m2,3:m3,4:m4,5:m5}:CF.kx?{1:kx1,2:kx2,3:kx3,4:kx4,5:q5}:{1:q1,2:q2,3:q3,4:q4,5:q5};
   // 圖：容量畫成直的量杯、重量畫成砝碼、距離畫成橫的路
   function drawPic(p,animate){
     if(p.cup) return cupOne(p);
+    if(p.ruler) return ruler(p,animate);
+    if(CF.kx==='mm') return ruler({v:p.big*10+p.small},animate);
     if(CF.act==='cup') return cups(p,animate);
     if(CF.act==='weights') return weights(p,animate);
     return roads(p,animate); }
@@ -1180,12 +1239,14 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return CIRC[k]+(t?' '+t:''); }
   function buildSheet(){
     var lv=st.lv, pages=+$('shPages').value, need=pages*8, qs=[], seen={}, guard=0, name=lv?document.querySelector('.lv[data-lv="'+lv+'"] strong').firstChild.textContent.replace(/^第 \d+ 關：/,''):'大混合';
-    while(qs.length<need && guard++<need*30){ var q=sheetQ(lv===0?LVS[guard%LVS.length]:lv); if(!q) continue; var key=q.html+(q.act&&q.act.lead||''); if(seen[key]&&guard<need*20) continue; seen[key]=1; qs.push(q); }
+    while(qs.length<need && guard++<need*30){ var q=sheetQ(lv===0?LVS[guard%LVS.length]:lv); if(!q) continue; var key=q.html+(q.act&&q.act.lead||''); if(seen[key]) continue; seen[key]=1; qs.push(q); }
+    if(!qs.length){ $('fb0').textContent='這一關是動手做的題目，沒辦法印在紙上。請選別的關卡或大混合。'; return; }
+    $('fb0').textContent=''; pages=Math.ceil(qs.length/8);
     var title=document.querySelector('#start .title').textContent.replace('大挑戰','')+'練習單', h='';
-    h+='<div class="shbar"><button class="k small" id="shBack">← 回去</button><button class="k small" id="shAgain">換一批題目</button><button class="go" id="shPrint">列印／存成 PDF</button><span>紙張選 A4、直向；邊界選「無」或「預設」都可以。</span></div>';
+    h+='<div class="shbar"><button class="k small" id="shBack">← 回去</button><button class="k small" id="shAgain">↻ 換一批題目</button><button class="go" id="shPrint">列印／存成 PDF</button><span>'+(qs.length<need?'這一關不一樣的題目只有 '+qs.length+' 題，就不重複出了。　':'')+'紙張選 A4、直向；邊界選「無」或「預設」都可以。</span></div>';
     for(var p=0;p<pages;p++){
       h+='<div class="sh-pg"><div class="sh-phead"><div class="sh-pt"><b>'+title+'</b><span>'+name+(pages>1?'　第 '+(p+1)+' 張':'')+'</span></div><div class="sh-pn">____ 年 ____ 班　座號 ____　姓名 ____________　日期 ____ / ____</div></div><div class="sh-pgrid">';
-      for(var i=0;i<8;i++){ var q2=qs[p*8+i]; h+='<div class="sh-pcell"><span class="sh-pno">'+(p*8+i+1)+'</span>'+(q2?'<div class="sh-pq'+(q2.story||q2.act?' story':'')+'">'+sheetHTML(q2)+'</div>':'')+'</div>'; }
+      for(var i=0;i<8;i++){ var q2=qs[p*8+i]; h+='<div class="sh-pcell">'+(q2?'<span class="sh-pno">'+(p*8+i+1)+'</span>':'')+(q2?'<div class="sh-pq'+(q2.story||q2.act?' story':'')+'">'+sheetHTML(q2)+'</div>':'')+'</div>'; }
       h+='</div><div class="sh-pfoot">數學一直練就對了　© 老師媽咪／范范老師</div></div>';
     }
     if($('shAns').checked){

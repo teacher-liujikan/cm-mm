@@ -155,6 +155,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     num10000:  {t:'10000 以內的數大挑戰', g:'三上', d:'數到 10000、錢幣、比大小、數線', path:'num10000/', k:'num3'},
     addsub:    {t:'四位數加減大挑戰', g:'三上', d:'三四位數加法、減法、加減估算', path:'addsub/', k:'as3', n:6},
     cmmm:      {t:'公分毫米大挑戰', g:'三上', d:'公分和毫米互換、幾公分幾毫米', path:''},
+    mm:        {t:'毫米大挑戰',     g:'三上', d:'公分和毫米、看尺量長度、比一比、長度的計算', path:'mm/', k:'mm3'},
     multiply:  {t:'乘法大挑戰',     g:'三上', d:'二、三位數乘一位數、連乘、乘法估算', path:'multiply/', k:'mul3', n:6},
     shape:     {t:'角和形狀大挑戰', g:'三上', d:'認識角、比大小、直角銳角鈍角、正方形長方形', path:'angle-shape/', k:'shape3'},
     area:      {t:'面積大挑戰',     g:'三上', d:'平方公分、切割拼湊、比一比', path:'area/', k:'area3'},
@@ -180,7 +181,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   // 各版本單元順序（115 學年課程計畫）；第二欄是對應的遊戲
   var BOOK={
     '三上':{
-      '康軒':[['10000 以內的數','num10000'],['四位數的加減','addsub'],['毫米','cmmm'],['乘法','multiply'],['角','shape'],['面積','area'],['除法','division'],['公升和毫升','liter'],['分數','fraction3']],
+      '康軒':[['10000 以內的數','num10000'],['四位數的加減','addsub'],['毫米','mm'],['乘法','multiply'],['角','shape'],['面積','area'],['除法','division'],['公升和毫升','liter'],['分數','fraction3']],
       '南一':[['數到 10000','num10000'],['四位數的加減','addsub'],['乘法','multiply'],['幾毫米','cmmm'],['角、正方形和長方形','shape'],['除法','division'],['公升和毫升','liter'],['分數','fraction3'],['圓','circle']],
       '翰林':[['10000 以內的數','num10000'],['10000 以內的加減','addsub'],['毫米與數線','cmmm'],['乘法','multiply'],['角與形狀','shape'],['除法','division'],['公斤與公克','weight'],['分數','fraction3'],['列表與規律','pattern']]
     },

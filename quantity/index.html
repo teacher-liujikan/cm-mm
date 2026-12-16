@@ -275,6 +275,8 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .sheetrow .k{margin-left:auto;padding:10px 18px}
 #sheet{color-scheme:light;--paper:#fff;--ink:#1F2E28;--soft:#5B6D65;--board:#2F5D50;--ok:#2E8B57;--bad:#D2493F;--line:#B8C4BD;--candy:#F08A4B;--candy-edge:#B85A22;--plate:#F3EBD6;--left:#2E9B5F;--blue:#3C7DD9;--blue-soft:#D6E6FA;--key:#fff;--key-shadow:#B9C9C0;color:var(--ink);background:#8a958f;padding:12px 0 30px;min-height:100vh}
 .shbar{max-width:210mm;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 10px;color:#fff}
+.shbar{position:sticky;top:0;z-index:5;background:#8a958f;padding-top:8px;padding-bottom:8px}
+.shbar .k{color:#1F2E28;background:#fff;padding:10px 16px;font-weight:800}
 .shbar .go{width:auto;margin:0;padding:10px 20px;font-size:1.05rem}
 .shbar span{font-size:.9rem;flex-basis:100%}
 .sh-pg{width:210mm;height:297mm;box-sizing:border-box;padding:11mm 12mm 9mm;margin:0 auto 12px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.3)}
@@ -348,6 +350,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
         <label><input type="checkbox" id="shAns" checked> 最後附解答頁</label>
         <button class="k small" id="shBtn">做練習單</button>
       </div>
+      <span id="fb0" style="color:var(--bad);font-weight:700"></span>
     </div>
   </section>
 
@@ -1093,12 +1096,14 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return CIRC[k]+(t?' '+t:''); }
   function buildSheet(){
     var lv=st.lv, pages=+$('shPages').value, need=pages*8, qs=[], seen={}, guard=0, name=lv?document.querySelector('.lv[data-lv="'+lv+'"] strong').firstChild.textContent.replace(/^第 \d+ 關：/,''):'大混合';
-    while(qs.length<need && guard++<need*30){ var q=sheetQ(lv===0?LVS[guard%LVS.length]:lv); if(!q) continue; var key=q.html+(q.act&&q.act.lead||''); if(seen[key]&&guard<need*20) continue; seen[key]=1; qs.push(q); }
+    while(qs.length<need && guard++<need*30){ var q=sheetQ(lv===0?LVS[guard%LVS.length]:lv); if(!q) continue; var key=q.html+(q.act&&q.act.lead||''); if(seen[key]) continue; seen[key]=1; qs.push(q); }
+    if(!qs.length){ $('fb0').textContent='這一關是動手做的題目，沒辦法印在紙上。請選別的關卡或大混合。'; return; }
+    $('fb0').textContent=''; pages=Math.ceil(qs.length/8);
     var title=document.querySelector('#start .title').textContent.replace('大挑戰','')+'練習單', h='';
-    h+='<div class="shbar"><button class="k small" id="shBack">← 回去</button><button class="k small" id="shAgain">換一批題目</button><button class="go" id="shPrint">列印／存成 PDF</button><span>紙張選 A4、直向；邊界選「無」或「預設」都可以。</span></div>';
+    h+='<div class="shbar"><button class="k small" id="shBack">← 回去</button><button class="k small" id="shAgain">↻ 換一批題目</button><button class="go" id="shPrint">列印／存成 PDF</button><span>'+(qs.length<need?'這一關不一樣的題目只有 '+qs.length+' 題，就不重複出了。　':'')+'紙張選 A4、直向；邊界選「無」或「預設」都可以。</span></div>';
     for(var p=0;p<pages;p++){
       h+='<div class="sh-pg"><div class="sh-phead"><div class="sh-pt"><b>'+title+'</b><span>'+name+(pages>1?'　第 '+(p+1)+' 張':'')+'</span></div><div class="sh-pn">____ 年 ____ 班　座號 ____　姓名 ____________　日期 ____ / ____</div></div><div class="sh-pgrid">';
-      for(var i=0;i<8;i++){ var q2=qs[p*8+i]; h+='<div class="sh-pcell"><span class="sh-pno">'+(p*8+i+1)+'</span>'+(q2?'<div class="sh-pq'+(q2.story||q2.act?' story':'')+'">'+sheetHTML(q2)+'</div>':'')+'</div>'; }
+      for(var i=0;i<8;i++){ var q2=qs[p*8+i]; h+='<div class="sh-pcell">'+(q2?'<span class="sh-pno">'+(p*8+i+1)+'</span>':'')+(q2?'<div class="sh-pq'+(q2.story||q2.act?' story':'')+'">'+sheetHTML(q2)+'</div>':'')+'</div>'; }
       h+='</div><div class="sh-pfoot">數學一直練就對了　© 老師媽咪／范范老師</div></div>';
     }
     if($('shAns').checked){
