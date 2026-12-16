@@ -970,7 +970,9 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     var askBig=Math.random()<.3, right=askBig?'{B}'+S('公分')+N(R2%10)+S('毫米'):N(Math.floor(R2/10))+S('公分')+'{B}'+S('毫米'), a1=Math.floor(A/10),a2=A%10,b1=Math.floor(B/10),b2=B%10, ex, h2;
     if(add){ var c=a2+b2>=10; ex='毫米：'+a2+' ＋ '+b2+' ＝ '+(a2+b2)+(c?'，滿 10 毫米進 1 公分':'')+'；公分：'+a1+' ＋ '+b1+(c?' ＋ 1':'')+' ＝ '+Math.floor(R2/10); h2=c?'毫米加起來是 '+(a2+b2)+' 毫米，滿 10 毫米要換成 1 公分，進到公分那邊。':'毫米加起來沒有滿 10，不用進位。再加公分。'; }
     else { var br=a2<b2; ex=br?'毫米不夠減，借 1 公分＝10 毫米：'+(a2+10)+' － '+b2+' ＝ '+(a2+10-b2)+'；公分：'+(a1-1)+' － '+b1+' ＝ '+(a1-1-b1):'毫米：'+a2+' － '+b2+' ＝ '+(a2-b2)+'；公分：'+a1+' － '+b1+' ＝ '+(a1-b1); h2=br?a2+' 毫米不夠減 '+b2+' 毫米。跟公分借 1 公分，換成 10 毫米，變成 '+(a2+10)+' 毫米再減。公分要少 1。':'毫米夠減，直接減。再減公分。'; }
-    var html=story?m[0].replace('{A}',CM(A)).replace('{B}',CM(B))+' '+right+'。':CM(A)+S(add?'＋':'－')+CM(B)+S('＝')+right;
+    function CT(v){ return N(Math.floor(v/10))+' 公分'+(v%10?' '+N(v%10)+' 毫米':''); }
+    var rightT=askBig?'{B} 公分 '+N(R2%10)+' 毫米':N(Math.floor(R2/10))+' 公分 {B} 毫米';
+    var html=story?m[0].replace('{A}',CT(A)).replace('{B}',CT(B))+' '+rightT+'。':CM(A)+S(add?'＋':'－')+CM(B)+S('＝')+right;
     return {story:story, html:html, ans:askBig?Math.floor(R2/10):R2%10, hintPic:false, pic:R(R2), cap:'答案是 '+cmmm(R2), hint:add?'毫米和毫米加、公分和公分加。毫米滿 10 要進 1 公分。':'毫米和毫米減、公分和公分減。'+(a2<b2?'毫米不夠減，跟公分借 1 公分（10 毫米）。':''),
       hints:[(story?'這一題要用'+(add?'加':'減')+'法：'+cmmm(A)+(add?' ＋ ':' － ')+cmmm(B)+'。':'')+'公分和公分算，毫米和毫米算。先算毫米：'+a2+(add?' ＋ ':' － ')+b2+'。',h2,'最後看題目的空格：問的是'+(askBig?'公分':'毫米')+'。'], explain:ex+'，答案是 '+cmmm(R2)}; }
   function m5(){ var v; do{ v=rnd(8,58); }while(v%10===0); var asM=Math.random()<.4;
