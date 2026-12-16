@@ -313,6 +313,26 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   .sh-pg:last-child{break-after:auto;page-break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* 題目裡的圖獨占一列（手機直拿時，文字不會擠到圖的旁邊） */
+.q .qpic{flex:0 0 100%;max-width:100%;box-sizing:border-box;margin:0 0 6px;padding-inline:max(0px,calc((100% - 320px)/2))}
+.q .qpic.wide{max-width:100%;padding-inline:max(0px,calc((100% - 560px)/2))}
+
+/* ---------- 各種螢幕 ---------- */
+.tag5,.tag6{white-space:nowrap}
+/* 電視、大螢幕：整個畫面等比例放大，後排也看得清楚 */
+@media (min-width:1500px) and (min-height:880px){ #wrapMain{zoom:1.28} }
+@media (min-width:1800px) and (min-height:1000px){ #wrapMain{zoom:1.5} }
+@media (min-width:2400px) and (min-height:1300px){ #wrapMain{zoom:2} }
+/* 手機：題目框不要留太多空白，「確定」那一排固定在畫面下方 */
+@media (max-width:600px){
+  .q{min-height:92px;padding:18px 14px}
+  .feedback{min-height:1.6em;margin:8px 4px 4px}
+  .act{padding:10px}
+  .vsay{min-height:2.6em}
+}
+@media (max-width:879px), (orientation:portrait){
+  #actRow{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:8px 0 max(8px,env(safe-area-inset-bottom));margin-bottom:0}
+}
 </style>
 
 <div id="sheet" class="hidden"></div>
@@ -524,7 +544,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       try{ b.setPointerCapture(e.pointerId); }catch(err){}
     });
     root.addEventListener('pointermove',function(e){
-      if(!drag||e.pointerId!==drag.id) return; var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(!drag||e.pointerId!==drag.id) return; var z=zf(root), dx=(e.clientX-drag.x)/z, dy=(e.clientY-drag.y)/z;
       if(!drag.moved && dx*dx+dy*dy>64){ drag.moved=true; drag.c.el.classList.add('dragging'); }
       if(drag.moved) drag.c.el.style.transform='translate('+dx+'px,'+dy+'px) scale(1.06)';
     });
@@ -697,8 +717,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
   /* 拼貼：把紙片拖進底板，剛好拼滿、不能重疊
      cols, rows, pieces:[{cells:[[x,y]...], home:[x,y]}] */
+  // 大螢幕整頁放大（CSS zoom）時，手指移動的距離要換算回來
+  function zf(el){ var r=el.getBoundingClientRect().width, w=parseFloat(getComputedStyle(el).width); return (r&&w)?r/w:1; }
   WIDGETS.tile=function(host,sp){
-    var W={touched:false,locked:false}, avail=Math.max(260,Math.min(host.clientWidth||340,460)-8);
+    var W={touched:false,locked:false}, avail=Math.max(236,Math.min((host.clientWidth||368)-30,452));
     var C=sp.cell||Math.max(26,Math.min(46,Math.floor(avail/(sp.cols+1)))), bw=sp.cols*C, bh=sp.rows*C, bx=Math.round((avail-bw)/2), by=4;
     var root=mkEl('div','w-tile'), board=mkEl('div','tboard'), drag=null;
     board.style.cssText='left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;background-size:'+C+'px '+C+'px'; root.appendChild(board);
@@ -716,8 +738,8 @@ h2{font-size:1.1rem;margin:22px 0 10px}
       else { o.at=null; o.x=Math.max(0,Math.min(avail-o.w*C,o.x)); o.y=Math.max(0,o.y); }
       pos(o); }
     root.addEventListener('pointerdown',function(e){ var c=e.target.closest('.tpiece i'); if(!c||W.locked) return; var o=ps[+c.parentNode.dataset.t];
-      drag={o:o,dx:e.clientX-o.x,dy:e.clientY-o.y,id:e.pointerId}; o.el.classList.add('dragging'); root.appendChild(o.el); try{ c.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); });
-    root.addEventListener('pointermove',function(e){ if(!drag||e.pointerId!==drag.id) return; drag.o.x=e.clientX-drag.dx; drag.o.y=e.clientY-drag.dy; pos(drag.o); });
+      var z=zf(root); drag={o:o,z:z,dx:e.clientX/z-o.x,dy:e.clientY/z-o.y,id:e.pointerId}; o.el.classList.add('dragging'); root.appendChild(o.el); try{ c.setPointerCapture(e.pointerId); }catch(err){} e.preventDefault(); });
+    root.addEventListener('pointermove',function(e){ if(!drag||e.pointerId!==drag.id) return; drag.o.x=e.clientX/drag.z-drag.dx; drag.o.y=e.clientY/drag.z-drag.dy; pos(drag.o); });
     function end(e){ if(!drag||e.pointerId!==drag.id) return; var o=drag.o; drag=null; o.el.classList.remove('dragging'); W.touched=true; drop(o); }
     root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
     W.check=function(){ var g={}, n=0, ok=true;
@@ -1149,7 +1171,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   }
   // 提示一步一步給：q.hints 是一串提示（沒有就只有 q.hint 一個），每按一次多看一步；圖也跟著一步一步畫出來
   function hintList(q){ return (q.hints&&q.hints.length)?q.hints:[q.hint]; }
-  function hintLabel(){ var q=st.cur, n=q?hintList(q).length:1, more=q&&st.hintStep>0&&st.hintStep<n, t=more?'下一個提示':(st.hintStep>=n&&n>1?'再看提示':null);
+  function hintLabel(){ var q=st.cur, n=q?hintList(q).length:1, more=q&&st.hintStep>0&&st.hintStep<n, t=more?'下一步':(st.hintStep>=n&&n>1?'再看提示':null);
     $('hintBtn').textContent=t||'看提示'; $('actHint').textContent=t||'提示'; }
   function giveHint(head,cls){ var q=st.cur, hs=hintList(q), n=hs.length, i=Math.min(st.hintStep,n-1), h='';
     for(var j=0;j<=i;j++) h+='<small class="hstep'+(j===i?' now':'')+'">'+(n>1?'<b>'+(j+1)+'</b>':'')+hs[j]+'</small>';
@@ -1266,6 +1288,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   window.__gen=function(lv){ return makeQ(lv); };
   window.__mount=function(q){ var h=$('actHost'); h.innerHTML=''; h.className='act'; return WIDGETS[q.act.type](h,q.act); };
   window.__st=st; window.__lvs=LVS; window.__paper=paper;
+  window.__show=function(lv){ st.cur=makeQ(lv); st.input=''; st.tries=0; st.hintStep=0; st.locked=false; renderQ(); };
   window.__pic=function(q,h){ return q.pic?drawPic(q.pic,false,!!h):''; };
 })();
 </script>
