@@ -258,10 +258,10 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   var EXAMS={2:['第一次','第二次'],3:['第一次','第二次','第三次']};
 
   // 目前開放的年級和版本。要再打開其他的，把名字加回來就好（例：grades:['三上','四上']、vers:['康軒','南一','翰林']）
-  var OPEN={grades:['三上'], vers:['康軒']};
+  var OPEN={grades:['一上','一下','二上','二下','三上','三下','四上','四下','五上','五下','六上','六下'], vers:['康軒','南一','翰林']};
   var GRADE_NAME={'一上':'一年級上學期','一下':'一年級下學期','二上':'二年級上學期','二下':'二年級下學期','三上':'三年級上學期','三下':'三年級下學期','四上':'四年級上學期','四下':'四年級下學期','五上':'五年級上學期','五下':'五年級下學期','六上':'六年級上學期','六下':'六年級下學期'};
   function isOpen(g,v){ return OPEN.grades.indexOf(g)>=0&&OPEN.vers.indexOf(v)>=0&&BOOK[g]&&BOOK[g][v]; }
-  var st={grade:OPEN.grades[0], ver:OPEN.vers[0], count:2, exam:0, picked:null};
+  var st={grade:OPEN.grades.indexOf('三上')>=0?'三上':OPEN.grades[0], ver:OPEN.vers[0], count:2, exam:0, picked:null};
   try{ var saved=JSON.parse(localStorage.getItem('mc-hub')||'null'); if(saved&&isOpen(saved.grade,saved.ver)){ st.grade=saved.grade; st.ver=saved.ver; st.count=saved.count===3?3:2; st.exam=Math.min(saved.exam||0,st.count-1); } }catch(e){}
   function save(){ try{ localStorage.setItem('mc-hub',JSON.stringify({grade:st.grade,ver:st.ver,count:st.count,exam:st.exam})); }catch(e){} }
 
