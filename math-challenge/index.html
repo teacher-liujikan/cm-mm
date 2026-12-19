@@ -194,22 +194,72 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   };
   // 各版本單元順序（115 學年課程計畫）；第二欄是對應的遊戲
   var BOOK={
+    '一上':{
+      '康軒':[['10 以內的數',null],['比長短',null],['排順序、比多少',null],['分與合',null],['方盒、圓罐、球',null],['30 以內的數',null],['10 以內的加法',null],['10 以內的減法',null],['幾點鐘',null]],
+      '南一':[['數到10',null],['比長短',null],['分與合',null],['順序和多少',null],['數到30',null],['加一加',null],['認識形狀',null],['減一減與加減應用',null],['讀鐘錶',null]],
+      '翰林':[['10 以內的數',null],['比長短',null],['順序與多少',null],['分與合',null],['認識形狀',null],['10 以內的加法',null],['10 以內的減法',null],['30 以內的數',null],['時間',null]]
+    },
+    '一下':{
+      '康軒':[['50 以內的數',null],['18 以內的加法',null],['圖形與分類',null],['18 以內的減法',null],['有多長',null],['100 以內的數',null],['認識錢幣',null],['二位數的加減',null],['幾月幾日星期幾',null]],
+      '南一':[['數到100',null],['18 以內的加法',null],['長度',null],['18 以內的減法',null],['圖形和形體',null],['幾月幾日',null],['錢幣',null],['二位數的加減',null],['做紀錄',null]],
+      '翰林':[['20 以內的加法',null],['長度',null],['20 以內的減法',null],['100 以內的數',null],['形狀與形體',null],['數數看有多少元',null],['幾月幾日星期幾',null],['兩位數的加減法',null],['分類整理',null]]
+    },
+    '二上':{
+      '康軒':[['200 以內的數',null],['二位數的直式加減',null],['量長度',null],['加減關係與應用',null],['面積的大小比較',null],['兩步驟的加減',null],['2、5、4、8 的乘法',null],['幾時幾分',null],['3、6、9、7 的乘法',null],['容量與重量',null]],
+      '南一':[['數到300',null],['二位數的加減',null],['幾公分',null],['加減的關係與應用',null],['容量',null],['兩步驟的加減',null],['2、5、4、8 的乘法',null],['幾時幾分',null],['3、6、7、9 的乘法',null],['平面圖形',null]],
+      '翰林':[['200 以內的數',null],['二位數的加減法',null],['認識公分',null],['加減應用',null],['容量',null],['加減兩步驟',null],['乘法(一)',null],['時間',null],['乘法(二)',null],['面的大小比較',null]]
+    },
+    '二下':{
+      '康軒':[['1000 以內的數',null],['三位數的加減',null],['平面圖形',null],['年、月、日',null],['乘法',null],['兩步驟應用問題',null],['公尺和公分',null],['分類與立體形體',null],['分分看',null],['分數',null]],
+      '南一':[['數到1000',null],['加加減減',null],['幾公尺',null],['年月日',null],['0、1、10 的乘法',null],['重量',null],['兩步驟的計算',null],['分東西',null],['單位分數',null],['面的大小與立體',null]],
+      '翰林':[['1000 以內的數',null],['重量',null],['加加減減',null],['平面圖形與立體形體',null],['乘法',null],['公尺與公分',null],['乘與加減兩步驟',null],['年、月、日',null],['分裝與平分',null],['認識分數',null]]
+    },
     '三上':{
       '康軒':[['10000 以內的數','num10000'],['四位數的加減','addsub'],['毫米','mm'],['乘法','multiply'],['角','shape'],['面積','area'],['除法','division'],['公升和毫升','liter'],['分數','fraction3']],
-      '南一':[['數到 10000','num10000'],['四位數的加減','addsub'],['乘法','multiply'],['幾毫米','cmmm'],['角、正方形和長方形','shape'],['除法','division'],['公升和毫升','liter'],['分數','fraction3'],['圓','circle']],
+      '南一':[['數到10000','num10000'],['四位數的加減','addsub'],['乘法','multiply'],['幾毫米','cmmm'],['角、正方形和長方形','shape'],['除法','division'],['公升和毫升','liter'],['分數','fraction3'],['圓','circle']],
       '翰林':[['10000 以內的數','num10000'],['10000 以內的加減','addsub'],['毫米與數線','cmmm'],['乘法','multiply'],['角與形狀','shape'],['除法','division'],['公斤與公克','weight'],['分數','fraction3'],['列表與規律','pattern']]
+    },
+    '三下':{
+      '康軒':[['分數的加減',null],['除法',null],['尋找規律','pattern'],['公斤和公克','weight'],['小數',null],['圓','circle'],['乘法與除法',null],['時間','time'],['統計表',null]],
+      '南一':[['除法',null],['找規律','pattern'],['時間','time'],['兩步驟的計算',null],['面積',null],['公斤和公克','weight'],['分數的加減',null],['乘除的應用',null],['小數',null],['報讀表格',null]],
+      '翰林':[['除法',null],['公升與毫升','liter'],['分數與加減',null],['圓','circle'],['兩步驟應用問題',null],['一位小數',null],['時間','time'],['乘與除',null],['面積','area']]
     },
     '四上':{
       '康軒':[['一億以內的數','bignum'],['整數的乘法','mul4'],['角度','angle'],['整數的除法','div4'],['公里','km'],['三角形','tri'],['小數','decimal'],['整數四則計算','operations'],['分數','fraction4'],['統計圖','chart']],
       '南一':[['一億以內的數','bignum'],['乘法','mul4'],['角度','angle'],['除法','div4'],['三角形','tri'],['分數','fraction4'],['數量關係','qty'],['整數四則','operations'],['小數','decimal'],['長度','km']],
-      '翰林':[['一億以內的數','bignum'],['乘法','mul4'],['角度','angle'],['除法','div4'],['公里','km'],['假分數與帶分數','fraction4'],['三角形與全等','tri'],['兩步驟問題與併式','operations'],['二位小數','decimal'],['統計圖表','chart']]
+      '翰林':[['一億以內的數','bignum'],['乘法','mul4'],['角度','angle'],['假分數與帶分數','div4'],['公里','km'],['除法','fraction4'],['三角形與全等','tri'],['兩步驟問題與併式','operations'],['二位小數','decimal'],['統計圖表','chart']]
+    },
+    '四下':{
+      '康軒':[['多位數的乘與除',null],['四邊形',null],['概數',null],['數量規律',null],['小數乘法',null],['周長與面積',null],['等值分數',null],['簡化計算',null],['時間的計算',null],['立方公分',null]],
+      '南一':[['多位數的乘與除',null],['四邊形',null],['分數的加減和整數倍',null],['概數',null],['統計圖表',null],['小數乘以整數',null],['周長和面積',null],['等值分數',null],['時間的加減',null],['立方公分',null]],
+      '翰林':[['概數',null],['四則運算',null],['垂直、平行與四邊形',null],['分數（一）',null],['形體的大小',null],['小數乘法',null],['周長與面積',null],['分數（二）',null],['時間的計算',null],['規律',null]]
+    },
+    '五上':{
+      '康軒':[['多位小數與加減',null],['因數與公因數',null],['倍數與公倍數',null],['擴分、約分與通分',null],['多邊形與扇形',null],['異分母分數的加減',null],['線對稱圖形',null],['整數四則運算',null],['面積',null],['柱體、錐體和球',null]],
+      '南一':[['折線圖',null],['因數和倍數',null],['多邊形',null],['擴分、約分和通分',null],['線對稱圖形',null],['異分母分數的加減',null],['整數四則計算',null],['平行四邊形、三角形和梯形的面積',null],['時間的乘除',null],['正方體和長方體',null]],
+      '翰林':[['折線圖',null],['倍數與因數',null],['平面圖形',null],['公倍數與公因數',null],['立體形體',null],['整數四則運算',null],['擴、約分與加減',null],['面積',null],['乘以幾分之一',null],['扇形',null]]
+    },
+    '五下':{
+      '康軒':[['體積',null],['分數的計算',null],['容積',null],['小數的乘法',null],['大數與折線圖',null],['整數、小數除以整數',null],['表面積',null],['比率與百分率',null],['時間的乘除',null],['生活中的大單位',null]],
+      '南一':[['分數的計算',null],['小數的乘法',null],['扇形',null],['數的十進位結構',null],['體積',null],['整數、小數除以整數',null],['生活中的大單位',null],['比率和百分率',null],['容積和容量',null],['柱體、錐體和球體',null]],
+      '翰林':[['數的十進位結構',null],['分數',null],['長方體與正方體的體積',null],['小數',null],['生活中的大單位',null],['時間的乘除',null],['容積',null],['比率與百分率',null],['表面積',null],['線對稱圖形',null]]
+    },
+    '六上':{
+      '康軒':[['最大公因數與最小公倍數',null],['分數除法',null],['數量關係',null],['小數除法',null],['比與比值',null],['圓周長與扇形周長',null],['圓面積與扇形面積',null],['認識速率',null],['放大圖、縮圖與比例尺',null]],
+      '南一':[['質因數分解和短除法',null],['分數的除法',null],['小數的除法',null],['圓周長和圓面積',null],['比和比值',null],['扇形的周長和面積',null],['速率',null],['數量關係',null]],
+      '翰林':[['最大公因數與最小公倍數',null],['分數除法',null],['小數除法',null],['比與比值',null],['兩量關係',null],['圓周長與扇形周長',null],['放大、縮小與比例尺',null],['怎樣解題',null]]
+    },
+    '六下':{
+      '康軒':[['小數與分數的計算',null],['速率的應用',null],['柱體體積與表面積',null],['基準量與比較量',null],['怎樣解題',null],['圓形圖',null]],
+      '南一':[['四則混合運算',null],['圓形圖',null],['基準量和比較量',null],['放大圖、縮圖和比例尺',null],['怎樣解題',null],['柱體的體積和表面積',null]],
+      '翰林':[['小數與分數的四則運算',null],['圓面積與扇形面積',null],['速率',null],['統計圖表',null],['怎樣解題',null],['角柱與圓柱',null]]
     }
   };
   var EXAMS={2:['第一次','第二次'],3:['第一次','第二次','第三次']};
 
   // 目前開放的年級和版本。要再打開其他的，把名字加回來就好（例：grades:['三上','四上']、vers:['康軒','南一','翰林']）
   var OPEN={grades:['三上'], vers:['康軒']};
-  var GRADE_NAME={'三上':'三年級上學期','四上':'四年級上學期'};
+  var GRADE_NAME={'一上':'一年級上學期','一下':'一年級下學期','二上':'二年級上學期','二下':'二年級下學期','三上':'三年級上學期','三下':'三年級下學期','四上':'四年級上學期','四下':'四年級下學期','五上':'五年級上學期','五下':'五年級下學期','六上':'六年級上學期','六下':'六年級下學期'};
   function isOpen(g,v){ return OPEN.grades.indexOf(g)>=0&&OPEN.vers.indexOf(v)>=0&&BOOK[g]&&BOOK[g][v]; }
   var st={grade:OPEN.grades[0], ver:OPEN.vers[0], count:2, exam:0, picked:null};
   try{ var saved=JSON.parse(localStorage.getItem('mc-hub')||'null'); if(saved&&isOpen(saved.grade,saved.ver)){ st.grade=saved.grade; st.ver=saved.ver; st.count=saved.count===3?3:2; st.exam=Math.min(saved.exam||0,st.count-1); } }catch(e){}
@@ -280,6 +330,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     if(oneG&&oneV){ $('subLine').textContent=OPEN.vers[0]+'版'+GRADE_NAME[OPEN.grades[0]]+'：選段考範圍，馬上找到要練的遊戲'; $('tabFind').textContent='依段考範圍找'; } })();
   document.addEventListener('click',function(e){ var b=e.target.closest('.qrb'); if(b){ var id=b.dataset.qr, g=GAMES[id]; $('qrT').textContent=g.t; $('qrS').innerHTML=qrSvg(id); $('qrU').textContent=(BASE+g.path).replace('https://',''); $('qrBig').hidden=false; return; }
     if(e.target.id==='qrBig'||e.target.id==='qrX') $('qrBig').hidden=true; });
+  window.__hub={BOOK:BOOK,OPEN:OPEN,st:st,GAMES:GAMES,redo:function(){ preset(); renderFind(); renderAll(); }};
   preset(); renderFind(); renderAll();
   // 玩完遊戲切回來時，更新進度
   function refresh(){ if(!document.hidden){ renderFind(); renderAll(); } }
