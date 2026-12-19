@@ -310,7 +310,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     var list=BOOK[st.grade][st.ver];
     if(!st.picked||st.picked.length!==list.length) preset();
     $('units').innerHTML=list.map(function(u,i){
-      if(!u[1]&&SKIP.test(u[0])) return '';   // 不適合一直練的單元（還沒有大挑戰的）不列出來
+      if(!u[1]&&SKIP.test(u[0])&&!/體積|表面積|大數/.test(u[0])) return '';   // 不適合一直練的單元（還沒有大挑戰的）不列出來
       var g=u[1]?'<span class="u-game">'+GAMES[u[1]].t+'</span>':'<span class="u-none">還沒有大挑戰</span>';
       return '<li class="unit'+(st.picked[i]?' on':'')+'"><label><input type="checkbox" id="u'+i+'" data-i="'+i+'"'+(st.picked[i]?' checked':'')+'>'+
         '<span class="u-no">第 '+(i+1)+' 單元</span><span class="u-name">'+u[0]+'</span></label>'+g+'</li>'; }).join('');
