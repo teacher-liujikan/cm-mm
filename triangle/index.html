@@ -368,10 +368,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：正三角形</strong><span>一條邊 7 公分，三邊合起來？</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：等腰三角形</strong><span>三邊合起來 22，底 6，腰？</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：數一數三角形</strong><span>圖裡有幾個三角形？</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：三角形的種類</strong><span>有幾個直角三角形？</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：三角形</strong><span>有幾條邊？圖裡有幾個三角形？</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：以邊分類三角形</strong><span>正三角形、等腰三角形</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：以角分類三角形</strong><span>直角、銳角、鈍角三角形</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：邊長和周長</strong><span>三邊合起來 22，底 6，腰？</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：分一分 <em class="tag5">動手做</em></strong><span>直角、銳角、鈍角三角形</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
@@ -885,7 +885,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   };
 
 
-  var PAPER=[1, 2];   // 這幾關預設打開計算紙
+  var PAPER=[4];   // 這幾關預設打開計算紙
   var PREFIX='tri4', MAXLEN=3;
   // 第 1 關：正三角形
   function q1(){ var a=rnd(3,25), t=draw('t1',0,2), html, ans, ex;
@@ -920,7 +920,25 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function q5(){ var order=['right','acute','obtuse'], ks=shuf(order.concat(order)).slice(0,5);
     return {html:'把三角形拖到對的框裡。', act:{type:'drag',layout:'bins',chips:ks.map(function(k,i){ return {h:miniTri(k), v:k+i, z:order.indexOf(k)}; }), zones:[{label:'直角三角形'},{label:'銳角三角形'},{label:'鈍角三角形'}]},
       hint:'先找有沒有直角；沒有直角的話，再看有沒有比直角大的角。', explain:'有一個直角是直角三角形；有一個角比直角大是鈍角三角形；三個角都比直角小是銳角三角形'}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 四上 三角形：三角形、以邊分類、以角分類 =====
+  function qBasic(){ var t=draw('tb',0,2), w=['條邊','個角','個頂點'][t];
+    return {story:true, html:'三角形有 {B} '+w+'。', ans:3, hintPic:false, pic:{kind:'eq',a:6}, cap:'三角形有 3 條邊、3 個角、3 個頂點', hint:'在圖上一個一個數。', hints:['三角形是 3 條直直的邊圍起來的圖形。','數數看：有幾'+w+'？'], explain:'三角形有 3 條邊、3 個角、3 個頂點'}; }
+  function qSide(){ var t=draw('ts',0,2), a=rnd(4,15), b, c, ans;
+    if(t===0){ b=a; c=a; ans='e'; } else if(t===1){ b=a; do{ c=rnd(3,2*a-1); }while(c===a); ans='i'; }
+    else { do{ b=rnd(4,15); c=rnd(4,15); }while(a===b||b===c||a===c||a+b<=c||a+c<=b||b+c<=a); ans='s'; }
+    var L=shuf([a,b,c]);
+    return {html:'三條邊長是 '+L.map(N).join('、')+' 公分的三角形，是哪一種三角形？', act:{type:'choice',ans:ans,opts:[{h:'正三角形',v:'e'},{h:'等腰三角形',v:'i'},{h:'三邊都不一樣長',v:'s'}]},
+      hint:'看有幾條邊一樣長。', hints:['比比看三條邊的長度：有沒有一樣長的？','3 條都一樣長是正三角形；只有 2 條一樣長是等腰三角形。'], explain:ans==='e'?'3 條邊都是 '+a+' 公分，是正三角形':ans==='i'?'有 2 條邊都是 '+a+' 公分，是等腰三角形':'3 條邊都不一樣長'}; }
+  function qAng(){ var t=draw('ta',0,2), A, B, C;
+    if(t===0){ A=90; B=rnd(2,16)*5; C=90-B; } else if(t===1){ do{ A=rnd(8,17)*5; B=rnd(8,17)*5; C=180-A-B; }while(C>=90||C<=20); } else { A=rnd(19,30)*5; B=rnd(2,(180-A)/5-2)*5; C=180-A-B; }
+    var L=shuf([A,B,C]), k=['right','acute','obtuse'][t];
+    return {html:'三個角是 '+L.map(function(x){ return N(x)+' 度'; }).join('、')+'的三角形，是哪一種三角形？', act:{type:'choice',ans:k,opts:[{h:'直角三角形',v:'right'},{h:'銳角三角形',v:'acute'},{h:'鈍角三角形',v:'obtuse'}]},
+      hint:'看最大的那個角。', hints:['先找出最大的角，和 90 度（直角）比一比。','最大的角剛好 90 度是直角三角形；比 90 度大是鈍角三角形；三個角都比 90 度小是銳角三角形。'], explain:'最大的角是 '+Math.max(A,B,C)+' 度，'+(t===0?'剛好是直角，是直角三角形':t===1?'三個角都比 90 度小，是銳角三角形':'比 90 度大，是鈍角三角形')}; }
+  function kx1(){ return Math.random()<.3?qBasic():q3(); }
+  function kx2(){ var r=Math.random(); return r<.45?qSide():r<.72?q1():q2(); }
+  function kx3(){ return Math.random()<.5?qAng():q4(); }
+  function kx4(){ return Math.random()<.5?q1():q2(); }
+  var GENS={1:kx1,2:kx2,3:kx3,4:kx4,5:q5};
 
   function fan(m,animate,show){ var A=[150,18], L=[20,150], R=[280,150], s='<polygon points="'+A+' '+L+' '+R+'" fill="var(--blue-soft)" stroke="var(--ink)" stroke-width="3"/>';
     for(var i=1;i<=m;i++){ var x=20+260*i/(m+1); s+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+x+'" y2="150" stroke="var(--ink)" stroke-width="2.5"/>'; }

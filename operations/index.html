@@ -368,10 +368,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：由左往右</strong><span>325 ＋ 48 － 60</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：先乘除後加減</strong><span>100 － 4 × 18</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：先算括號</strong><span>(25 ＋ 15) × 6</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：兩步驟應用題</strong><span>拿 100 元買 4 個麵包</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：加減兩步驟的併式</strong><span>325 ＋ 48 － 60</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：乘除兩步驟的併式</strong><span>24 × 5 ÷ 6</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：加減與乘的併式</strong><span>100 － 4 × 18，拿 100 元買 4 個麵包</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：有括號的算式</strong><span>(25 ＋ 15) × 6</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：先算哪裡 <em class="tag5">動手做</em></strong><span>把算式拖到對的框裡</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
@@ -954,7 +954,19 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return {html:'每個算式要先算哪裡？把算式拖到對的框裡。', act:{type:'drag',layout:'bins',chips:chips,zones:[{label:'先算括號裡面'},{label:'先算乘、除'},{label:'從左邊算到右邊'}]},
       hint:'① 有括號先算括號　② 有加減也有乘除，先算乘除　③ 只有加減，或只有乘除，從左邊算到右邊。',
       explain:'有括號的先算括號；有加減也有乘除的先算乘除；只有加減或只有乘除的，從左邊算到右邊'}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 四上 整數四則計算：加減兩步驟的併式、乘除兩步驟的併式、加減與乘的併式 =====
+  function only(fn,pred){ var q; for(var i=0;i<60;i++){ q=fn(); if(pred(q)) return q; } return q; }
+  function txt(q){ return q.html.replace(/<[^>]+>/g,''); }
+  function sAS(){ var t=draw('ts',0,1), a,b,c,r;
+    if(t===0){ a=rnd(15,40); b=rnd(3,a-5); c=rnd(3,20); r=a-b;
+      return Q('',r+c,[[M('',a+'-'+b,'+'+c),'先算下車後 '+a+' － '+b+' ＝ '+r],[M('',r+'+'+c,''),'再算上車後 '+r+' ＋ '+c+' ＝ '+(r+c)]],'照事情發生的順序，從左邊算到右邊。','公車上原來有 '+N(a)+' 人，到站後下車 '+N(b)+' 人，又上車 '+N(c)+' 人，現在車上有 {B} 人。'); }
+    a=rnd(200,900); b=rnd(25,a/2); c=rnd(20,a-b-10); r=a-b;
+    return Q('',r-c,[[M('',a+'-'+b,'-'+c),'先算買筆後 '+a+' － '+b+' ＝ '+r],[M('',r+'-'+c,''),'再算買本子後 '+r+' － '+c+' ＝ '+(r-c)]],'一樣一樣減掉，從左邊算到右邊。','小美有 '+N(a)+' 元，買筆花了 '+N(b)+' 元，買本子花了 '+N(c)+' 元，還剩 {B} 元。'); }
+  function kx1(){ return Math.random()<.35?sAS():only(q1,function(q){ return !/[×÷]/.test(txt(q)); }); }
+  function kx2(){ return Math.random()<.3?only(q4,function(q){ return /餅乾/.test(txt(q)); }):only(q1,function(q){ return /[×÷]/.test(txt(q)); }); }
+  function kx3(){ return Math.random()<.35?only(q4,function(q){ return /筆記本|找回/.test(txt(q)); }):only(q2,function(q){ return !/÷/.test(txt(q)); }); }
+  function kx4(){ return Math.random()<.25?only(q4,function(q){ return /分成/.test(txt(q)); }):q3(); }
+  var GENS={1:kx1,2:kx2,3:kx3,4:kx4,5:q5};
 
   function drawPic(p,animate){
     var h='<div class="steps">';

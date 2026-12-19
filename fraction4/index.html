@@ -369,10 +369,10 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
     <h2>選關卡</h2>
     <div class="levels" id="levels">
-      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：帶分數變假分數</strong><span>2 又 3/5 ＝ ( )/5</span></button>
-      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：假分數變帶分數</strong><span>17/4 ＝ ( ) 又 1/4</span></button>
-      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：整數和假分數</strong><span>3 ＝ ( )/4</span></button>
-      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：同分母加減</strong><span>7/5 ＋ 4/5 ＝ ( )/5</span></button>
+      <button class="lv" data-lv="1" aria-pressed="true"><strong>第 1 關：真分數、假分數和帶分數</strong><span>7/4 是哪一種分數？3 ＝ ( )/4</span></button>
+      <button class="lv" data-lv="2" aria-pressed="false"><strong>第 2 關：假分數和帶分數互換</strong><span>2 又 3/5 ＝ ( )/5</span></button>
+      <button class="lv" data-lv="3" aria-pressed="false"><strong>第 3 關：比大小</strong><span>1 又 2/5 ○ 8/5</span></button>
+      <button class="lv" data-lv="4" aria-pressed="false"><strong>第 4 關：同分母分數的加減</strong><span>7/5 ＋ 4/5 ＝ ( )/5</span></button>
       <button class="lv" data-lv="5" aria-pressed="false"><strong>第 5 關：塗一塗 <em class="tag5">動手做</em></strong><span>塗出 7/4、1 又 3/4</span></button>
       <button class="lv" data-lv="0" aria-pressed="false"><strong>大混合</strong><span>每一種題目通通來</span></button>
     </div>
@@ -1004,7 +1004,22 @@ h2{font-size:1.1rem;margin:22px 0 10px}
     return {html:'一條是 1。塗出 '+(mixed?MX(w,t,n):FR(a,n))+'。', act:{type:'paint',rows:1,cols:n,groups:w+1,target:a,cell:Math.min(52,Math.floor(290/n))},
       hint:'一條平分成 '+n+' 格，一格是 1/'+n+'。'+(mixed?'先塗 '+w+' 整條，再塗 '+t+' 格。':a+'/'+n+' 是 '+a+' 個 1/'+n+'。'),
       explain:(mixed?w+' 又 '+t+'/'+n+' ＝ '+a+'/'+n+'，':'')+'要塗 '+a+' 格（'+w+' 整條再加 '+t+' 格）'}; }
-  var GENS={1:q1,2:q2,3:q3,4:q4,5:q5};
+  // ===== 四上 分數：認識真分數、假分數和帶分數；互換與比大小；同分母分數的加減 =====
+  function qKind(){ var t=draw('tk',0,2), n=draw('nk',2,9), h, ex;
+    if(t===0){ var k=rnd(1,n-1); h=FR(k,n); ex='分子 '+k+' 比分母 '+n+' 小，是真分數'; }
+    else if(t===1){ var a=Math.random()<.3?n:rnd(n+1,3*n); h=FR(a,n); ex='分子 '+a+(a===n?' 和分母 '+n+' 一樣大':' 比分母 '+n+' 大')+'，是假分數'; }
+    else { h=MX(rnd(1,5),rnd(1,n-1),n); ex='整數旁邊帶著一個真分數，是帶分數'; }
+    return {html:'這是哪一種分數？', act:{type:'choice',ans:['p','i','m'][t],opts:[{h:'真分數',v:'p'},{h:'假分數',v:'i'},{h:'帶分數',v:'m'}],lead:h},
+      hint:'比比看分子和分母，哪一個大？', hints:['先看有沒有整數帶在旁邊：有就是帶分數。','沒有整數的話，比分子和分母：分子比分母小是真分數；分子和分母一樣大、或比分母大，是假分數。'], explain:ex}; }
+  var SG=[{h:'＞',v:'>'},{h:'＜',v:'<'},{h:'＝',v:'='}];
+  function qCmp(){ var n=draw('nc',2,9), w=rnd(1,4), t=rnd(1,n-1), A=w*n+t, B=A+pick([0,0,-1,1,-n,n,2,-2]); if(B<=n) B=A+1;
+    var flip=Math.random()<.5, sg=A>B?'>':A<B?'<':'=', sym={'>':'＞','<':'＜','=':'＝'}, ls=MX(w,t,n), rs=FR(B,n); if(flip) sg=sg==='>'?'<':sg==='<'?'>':'=';
+    return {html:'比比看，選 ＞、＜ 或 ＝。', act:{type:'choice',ans:sg,opts:SG,lead:(flip?rs:ls)+'<span class="cslot"></span>'+(flip?ls:rs)},
+      hint:'先把帶分數換成假分數，再比分子。', hints:['一個是帶分數、一個是假分數，不好比。先換成同一種。',w+' 又 '+t+'/'+n+'：'+w+' 個 1 是 '+(w*n)+'/'+n+'，再加 '+t+'/'+n+'，是多少？','分母一樣時，分子大的分數比較大。'],
+      explain:w+' 又 '+t+'/'+n+' ＝ '+A+'/'+n+'，'+(flip?B+'/'+n+' '+sym[sg]+' '+A+'/'+n:A+'/'+n+' '+sym[sg]+' '+B+'/'+n)}; }
+  function kx1(){ return Math.random()<.55?qKind():q3(); }
+  function kx2(){ return Math.random()<.5?q1():q2(); }
+  var GENS={1:kx1,2:kx2,3:qCmp,4:q4,5:q5};
 
   document.getElementById('demoPic').innerHTML=bars({n:4,fills:fills([[7,'blue'],[1,'']]),label:true},false);
 
