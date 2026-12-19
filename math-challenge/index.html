@@ -275,6 +275,8 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     el.onclick=function(e){ var b=e.target.closest('button'); if(b) onPick(b.dataset.v); };
   }
   // 照單元順序平均分成 count 段
+  // 不是「重複計算」的單元：統計圖表、做紀錄、分類、認識形狀和立體、線對稱、怎樣解題。有做大挑戰的不受影響
+  var SKIP=/統計|圖表|折線圖|圓形圖|長條圖|報讀表格|做紀錄|分類|怎樣解題|認識形狀|形狀與形體|圖形和形體|方盒|平面圖形|立體|形體|柱體|角柱|線對稱|多邊形|規律/;
   function preset(){
     var n=BOOK[st.grade][st.ver].length, per=n/st.count, a=Math.round(per*st.exam), b=Math.round(per*(st.exam+1));
     st.picked=[]; for(var i=0;i<n;i++) st.picked.push(i>=a&&i<b);
@@ -308,6 +310,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
     var list=BOOK[st.grade][st.ver];
     if(!st.picked||st.picked.length!==list.length) preset();
     $('units').innerHTML=list.map(function(u,i){
+      if(!u[1]&&SKIP.test(u[0])) return '';   // 不適合一直練的單元（還沒有大挑戰的）不列出來
       var g=u[1]?'<span class="u-game">'+GAMES[u[1]].t+'</span>':'<span class="u-none">還沒有大挑戰</span>';
       return '<li class="unit'+(st.picked[i]?' on':'')+'"><label><input type="checkbox" id="u'+i+'" data-i="'+i+'"'+(st.picked[i]?' checked':'')+'>'+
         '<span class="u-no">第 '+(i+1)+' 單元</span><span class="u-name">'+u[0]+'</span></label>'+g+'</li>'; }).join('');

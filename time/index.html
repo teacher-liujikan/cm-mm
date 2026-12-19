@@ -351,6 +351,23 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 .sh-qr svg{width:17mm;height:17mm;display:block}
 .sh-pt{padding-right:22mm}.sh-pn{padding-right:22mm;margin-top:1mm}
 @media print{ .qrbig{display:none!important} }
+
+/* ---------- 點一點數面積 ---------- */
+.w-count{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cnt-stat{font-size:1.25rem;font-weight:800}.cnt-stat b{font-family:"Baloo 2",sans-serif;font-size:1.9rem;color:var(--ok);padding:0 .15em}
+.cnt-ok{color:var(--ok);font-size:1rem}
+.cnt-box svg{max-width:100%;height:auto;display:block;touch-action:manipulation}
+.cnt-box .cg{stroke:var(--line);stroke-width:1}
+.cnt-box .cp{fill:var(--blue);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;cursor:pointer}
+.cnt-box .cp.pend{fill:var(--candy)}
+.cnt-box .cp.done{fill:var(--left)}
+.cnt-box .cp.done.pair{stroke:var(--bad);stroke-width:4}
+.cnt-box .cn{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;fill:#fff;text-anchor:middle;pointer-events:none}
+.cnt-box .cn.sm{font-size:17px;fill:var(--bad)}
+.cnt-box .cbub{fill:#fff;stroke:var(--bad);stroke-width:2.5;pointer-events:none}
+.cnt-box .clink{stroke:var(--bad);stroke-width:3;stroke-dasharray:5 4;pointer-events:none}
+.cnt-msg{min-height:2.8em;font-weight:700;text-align:center;max-width:26em}
+.cnt-msg.bad{color:var(--bad)}
 </style>
 
 <div id="sheet" class="hidden"></div>
@@ -868,6 +885,52 @@ h2{font-size:1.1rem;margin:22px 0 10px}
 
   /* 選一選：點一個答案再按確定。opts:[{h,v}]、ans；lead＝上面的算式（裡面放 <span class="cslot">）；
      pics＝答錯或作答完才出現的圖解；big:true 表示選項是圖 */
+  // 點一點數面積：sp={W,H,pieces:[{p:[[x,y]...], v:1|0.5|0.25|0.75}]}（座標以格為單位）
+  // 整格點一下就算 1；不滿一格的要再點另一塊，兩塊合起來剛好 1 格才算 1，並用紅線框起來
+  WIDGETS.count=function(host,sp){
+    var o={touched:false,locked:false}, C=Math.max(34,Math.min(60,Math.floor(((host.clientWidth||400)-30)/sp.W))), PAD=4,
+        root=mkEl('div','w-count'), stat=mkEl('div','cnt-stat'), msg=mkEl('div','cnt-msg'), box=mkEl('div','cnt-box'),
+        st=sp.pieces.map(function(){ return {n:0,pend:false}; }), n=0, pend=-1;
+    function pts(p){ return p.map(function(q){ return (PAD+q[0]*C).toFixed(1)+','+(PAD+q[1]*C).toFixed(1); }).join(' '); }
+    function cen(p){ var x=0,y=0; p.forEach(function(q){ x+=q[0]; y+=q[1]; }); return [PAD+x/p.length*C, PAD+y/p.length*C]; }
+    function name(v){ return v===0.5?'半格':v===0.25?'小小的一塊（不到半格）':v===0.75?'大大的一塊（比半格多）':'一格'; }
+    function draw(){ var s='', i, j;
+      for(i=0;i<=sp.W;i++) s+='<line x1="'+(PAD+i*C)+'" y1="'+PAD+'" x2="'+(PAD+i*C)+'" y2="'+(PAD+sp.H*C)+'" class="cg"/>';
+      for(j=0;j<=sp.H;j++) s+='<line x1="'+PAD+'" y1="'+(PAD+j*C)+'" x2="'+(PAD+sp.W*C)+'" y2="'+(PAD+j*C)+'" class="cg"/>';
+      sp.pieces.forEach(function(pc,k){ var t=st[k], cls='cp'+(t.n?(pc.v===1?' done':' done pair'):'')+(k===pend?' pend':'');
+        s+='<polygon data-i="'+k+'" class="'+cls+'" points="'+pts(pc.p)+'"/>'; });
+      // 合起來的兩塊：紅框＋連線＋編號
+      var seen={};
+      sp.pieces.forEach(function(pc,k){ var t=st[k]; if(!t.n) return; var c=cen(pc.p);
+        if(pc.v===1){ s+='<text x="'+c[0]+'" y="'+(c[1]+C*.16)+'" class="cn">'+t.n+'</text>'; return; }
+        if(seen[t.n]!==undefined){ var a=cen(sp.pieces[seen[t.n]].p), big=pc.v>=sp.pieces[seen[t.n]].v?c:a;
+          s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c[0]+'" y2="'+c[1]+'" class="clink"/><circle cx="'+big[0]+'" cy="'+big[1]+'" r="'+(C*.24)+'" class="cbub"/><text x="'+big[0]+'" y="'+(big[1]+C*.13)+'" class="cn sm">'+t.n+'</text>'; }
+        else seen[t.n]=k; });
+      box.innerHTML='<svg viewBox="0 0 '+(sp.W*C+PAD*2)+' '+(sp.H*C+PAD*2)+'" width="'+(sp.W*C+PAD*2)+'" height="'+(sp.H*C+PAD*2)+'" role="img" aria-label="方格板">'+s+'</svg>';
+      var left=st.filter(function(t){ return !t.n; }).length;
+      stat.innerHTML='數到 <b>'+n+'</b> 平方公分'+(left?'':'　<span class="cnt-ok">全部數完了</span>'); }
+    function say(t,bad){ msg.textContent=t||''; msg.classList.toggle('bad',!!bad); }
+    box.addEventListener('click',function(e){ var el=e.target.closest('polygon'); if(!el||o.locked) return; var k=+el.dataset.i, pc=sp.pieces[k];
+      if(st[k].n){ say('這一塊已經數過了。'); return; }
+      o.touched=true;
+      if(pc.v===1){ if(pend>=0){ say('先把剛剛那一塊配成 1 格：再點一塊，合起來剛好 1 格。',true); return; } st[k].n=++n; say('這是完整的 1 格，是 1 平方公分。'); draw(); return; }
+      if(pend<0){ pend=k; say('這是'+name(pc.v)+'，還不到 1 平方公分。再點另一塊，合起來才是 1 平方公分。'); draw(); return; }
+      if(pend===k){ pend=-1; say(''); draw(); return; }
+      var sum=pc.v+sp.pieces[pend].v;
+      if(Math.abs(sum-1)>0.01){ say('這兩塊合起來'+(sum>1?'超過':'不到')+' 1 格，換一塊試試看。',true); return; }
+      n++; st[k].n=n; st[pend].n=n; pend=-1; say('這兩塊拼起來剛好 1 格，是 1 平方公分。'); draw(); });
+    o.check=function(){ return st.every(function(t){ return t.n>0; }); };
+    o.pending=function(){ return st.filter(function(t){ return !t.n; }).length; };
+    o.pendingMsg='還沒數完：塗色的每一塊都要點到。';
+    o.mark=function(){ say('還有 '+o.pending()+' 塊沒有數到，塗色的每一塊都要點到。',true); };
+    o.solve=function(){ var used={}; n=0; pend=-1; st.forEach(function(t){ t.n=0; });
+      sp.pieces.forEach(function(pc,k){ if(pc.v===1) st[k].n=++n; });
+      sp.pieces.forEach(function(pc,k){ if(st[k].n) return; for(var j=k+1;j<sp.pieces.length;j++){ if(!st[j].n&&Math.abs(pc.v+sp.pieces[j].v-1)<0.01&&(pc.g===undefined||pc.g===sp.pieces[j].g)){ n++; st[k].n=n; st[j].n=n; break; } } });
+      say(''); draw(); };
+    o.reset=function(){ if(o.locked) return; n=0; pend=-1; st.forEach(function(t){ t.n=0; }); say('點一點塗色的地方，一格一格數。'); draw(); };
+    o.lock=function(){ o.locked=true; root.classList.add('locked'); };
+    root.appendChild(stat); root.appendChild(box); root.appendChild(msg); host.appendChild(root); say('點一點塗色的地方，一格一格數。'); draw(); return o;
+  };
   WIDGETS.choice=function(host,sp){
     var W={touched:false,locked:false}, sel=null, root=mkEl('div','w-choice'+(sp.big?' big':'')), row=mkEl('div','copts'), help=mkEl('div','chelp');
     if(sp.lead) root.appendChild(mkEl('div','clead',sp.lead));
@@ -1050,7 +1113,7 @@ h2{font-size:1.1rem;margin:22px 0 10px}
   function submit(){
     if(st.locked) return; var q=st.cur, act=!!q.act, fb=$('fb'), b=$('blank'), ok;
     if(act){ if(!st.widget.touched){ fb.className='feedback'; fb.innerHTML='先動手做做看，再按「確定」。'; return; }
-      if(st.widget.pending && st.widget.pending()){ fb.className='feedback'; fb.innerHTML='照順序把每一格填完。'; return; }
+      if(st.widget.pending && st.widget.pending()){ fb.className='feedback'; fb.innerHTML=st.widget.pendingMsg||'照順序把每一格填完。'; if(st.widget.pendingMsg&&st.widget.mark) st.widget.mark(); return; }
       ok=st.widget.check(); }
     else { if(st.input==='') return; ok=parseInt(st.input,10)===q.ans; }
     st.total++;
