@@ -44,6 +44,9 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
 .step h2{font-size:1.05rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .step h2 .n{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--board);color:var(--paper);font-family:"Baloo 2",sans-serif;font-size:.95rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.selrow{display:flex;flex-wrap:wrap;gap:10px 18px;font-weight:800;align-items:center}
+.selrow label{display:flex;align-items:center;gap:8px}
+.selrow select{font:inherit;font-weight:800;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--key);color:var(--ink);min-width:7.5em}
 .chip{background:var(--key);border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800}
 .chip[aria-pressed="true"]{border-color:var(--board);background:var(--board);color:#fff}
 :root[data-theme="dark"] .chip[aria-pressed="true"]{color:#10201A}
@@ -122,7 +125,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
   <section class="panel" id="find" role="tabpanel" aria-labelledby="tabFind">
     <div class="step" id="stepGrade">
       <h2><span class="n">1</span>年級和學期</h2>
-      <div class="chips" id="gradeChips"></div>
+      <div class="selrow"><label>年級 <select id="selGrade"></select></label><label>學期 <select id="selSem"></select></label></div>
     </div>
     <div class="step" id="stepVer">
       <h2><span class="n">2</span>課本版本</h2>
@@ -291,7 +294,14 @@ button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid 
       '<strong>'+g.t+'</strong><p>'+g.d+'</p>'+prog(g)+'<span class="go">開始玩</span></a></div>';
   }
   function renderFind(){
-    chips($('gradeChips'),OPEN.grades.map(function(g){ return [g,GRADE_NAME[g]]; }),st.grade,function(v){ st.grade=v; preset(); save(); renderFind(); });
+    // 年級和學期：下拉式選單
+    (function(){ var NUM='一二三四五六', gs=[], sg=$('selGrade'), ss=$('selSem'), cur=st.grade[0];
+      OPEN.grades.forEach(function(g){ if(gs.indexOf(g[0])<0) gs.push(g[0]); });
+      sg.innerHTML=gs.map(function(n){ return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+'年級</option>'; }).join('');
+      ss.innerHTML=['上','下'].filter(function(h){ return OPEN.grades.indexOf(cur+h)>=0; }).map(function(h){ return '<option value="'+h+'"'+(h===st.grade[1]?' selected':'')+'>'+h+'學期</option>'; }).join('');
+      sg.onchange=function(){ var n=sg.value, h=OPEN.grades.indexOf(n+st.grade[1])>=0?st.grade[1]:(OPEN.grades.indexOf(n+'上')>=0?'上':'下'); st.grade=n+h; preset(); save(); renderFind(); };
+      ss.onchange=function(){ st.grade=sg.value+ss.value; preset(); save(); renderFind(); };
+    })();
     chips($('verChips'),OPEN.vers,st.ver,function(v){ st.ver=v; preset(); save(); renderFind(); });
     chips($('countChips'),[[2,'兩次段考'],[3,'三次段考']],st.count,function(v){ st.count=+v; st.exam=Math.min(st.exam,st.count-1); preset(); save(); renderFind(); });
     chips($('examChips'),EXAMS[st.count].map(function(x,i){return [i,x+'段考'];}),st.exam,function(v){ st.exam=+v; preset(); save(); renderFind(); });
